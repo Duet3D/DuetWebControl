@@ -40,7 +40,8 @@ const patchDiffs: Array<semver.ReleaseType | null> = ["patch", "prepatch", "prer
 export default Vue.extend({
 	computed: {
 		isConnecting(): boolean { return store.state.isConnecting; },
-		state(): MachineStatus { return store.state.machine.model.state.status; },
+		// The status drops back to idle between the boards of a multi-board update, so the pending board list has to hold the check off too
+		checkSuspended(): boolean { return [MachineStatus.disconnected, MachineStatus.updating, MachineStatus.starting].includes(store.state.machine.model.state.status) || store.state.machine.boardsBeingUpdated.length > 0; },
 		upgradeDocs(): string { return (store.state.machine.model.sbc !== null) ? "https://docs.duet3d.com/en/User_manual/Machine_configuration/SBC_setup" : "https://docs.duet3d.com/en/User_manual/RepRapFirmware/Updating_firmware" }
 	},
 	data() {
@@ -115,18 +116,16 @@ export default Vue.extend({
 		}
 	},
 	watch: {
-		state(to: MachineStatus, from: MachineStatus) {
-			if ([MachineStatus.disconnected, MachineStatus.updating, MachineStatus.starting].includes(to)) {
+		checkSuspended(to: boolean) {
+			if (to) {
 				// Update/Startup not done yet, don't perform versions check yet
 				if (this.checkVersionsTimeout !== null) {
 					clearTimeout(this.checkVersionsTimeout);
 					this.checkVersionsTimeout = null;
 				}
-			} else if ([MachineStatus.disconnected, MachineStatus.updating, MachineStatus.starting].includes(from)) {
-				if (this.checkVersionsTimeout === null) {
-					// No longer updating or starting, perform versions check in 2s
-					this.checkVersionsTimeout = setTimeout(this.checkVersions, 2000);
-				}
+			} else if (this.checkVersionsTimeout === null) {
+				// No longer updating or starting, perform versions check in 2s
+				this.checkVersionsTimeout = setTimeout(this.checkVersions, 2000);
 			}
 		}
 	}
