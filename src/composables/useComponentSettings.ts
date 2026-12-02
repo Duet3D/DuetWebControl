@@ -1,6 +1,7 @@
 import type { InjectionKey, WritableComputedRef } from "vue";
+import { matchedRouteKey } from "vue-router";
 
-import { useSettingsStore } from "@/stores/settings";
+import { LAYOUT_COMPONENT_ID_PREFIX, useSettingsStore } from "@/stores/settings";
 import { useUiStore } from "@/stores/ui";
 
 /**
@@ -49,7 +50,7 @@ export interface ComponentSettingsOptions<T> {
 	 * Stable component identity. Overrides the derived positional path - use this when settings must follow a
 	 * component instance that the layout system can move around (a dragged dashboard tile, a stable widget id).
 	 * When omitted (the common case) the id is derived from `route.path` plus the component's place in the
-	 * inject/provide chain
+	 * inject/provide chain, or from the component name alone when it is rendered by the layout rather than a page
 	 */
 	id?: string;
 
@@ -110,7 +111,11 @@ function derivePositionalId(): string {
 	// Reads the *effective* state - useCustomLayout may be true while the plugin is still loading,
 	// during which window the built-in shell renders and route-based ids are the right derivation
 	if (!useUiStore().activeLayout) {
-		return `${route.path}::${componentName}`;
+		// Outside the page's <router-view> the component outlives navigation and remounts on whatever page is
+		// open (e.g. the status container below md), so the route must not be part of its identity. The layout
+		// itself sits in the app's <router-view> as the setupLayouts record flagged meta.isLayout
+		const matchedRoute = inject(matchedRouteKey, null)?.value;
+		return (matchedRoute && !matchedRoute.meta.isLayout) ? `${route.path}::${componentName}` : `${LAYOUT_COMPONENT_ID_PREFIX}${componentName}`;
 	}
 
 	// Dynamic (custom) layout: positional path through the inject/provide chain so siblings

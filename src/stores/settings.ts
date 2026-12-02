@@ -6,7 +6,7 @@ import Events from "@/utils/events";
 import { getLocalSetting, localStorageSupported, removeLocalSetting, setLocalSetting } from "@/utils/localStorage";
 import { samePluginId } from "@/utils/plugins";
 import Path from "@/utils/path";
-import { snapshot, threeWayMerge } from "@/utils/threeWayMerge";
+import { deepEqual, snapshot, threeWayMerge } from "@/utils/threeWayMerge";
 
 import { DefaultPluginSettings } from "./defaults";
 import { useMachineStore } from "./machine";
@@ -215,6 +215,49 @@ function backfillComponentDefaults<T>(data: T, defaults: unknown): T {
 		}
 	}
 	return data;
+}
+
+/**
+ * Id prefix of components rendered by the layout rather than a page, like the status container of the
+ * built-in layout. They stay mounted across navigation, so their settings must not depend on a route
+ */
+export const LAYOUT_COMPONENT_ID_PREFIX = "layout::";
+
+/**
+ * Route-keyed records of layout components that belong to an instance placed on a page and must survive
+ * {@link takeLegacyLayoutSettings}
+ */
+const pageComponentIds: ReadonlySet<string> = new Set(["/Temperatures::TemperatureChart"]);
+
+/**
+ * Remove the records a layout component left behind while its id was still derived from the route it
+ * mounted on, and pick the configuration found on most routes among those that differ from the defaults
+ * @param records Persisted component settings
+ * @param id Layout component id
+ * @param defaults Defaults of the component
+ * @param schemaVersion Schema version of the component
+ * @returns Copy of the legacy settings or undefined if there are none worth adopting
+ */
+function takeLegacyLayoutSettings(records: Record<string, ComponentSettingsRecord>, id: string, defaults: unknown, schemaVersion: number): unknown {
+	const suffix = `::${id.substring(LAYOUT_COMPONENT_ID_PREFIX.length)}`;
+	const candidates: Array<{ data: unknown; count: number }> = [];
+	for (const [key, record] of Object.entries(records)) {
+		if (key.startsWith("/") && key.endsWith(suffix) && !key.slice(0, -suffix.length).includes("::") && !pageComponentIds.has(key)) {
+			if (record?.schemaVersion === schemaVersion) {
+				const data = backfillComponentDefaults(snapshot(record.data), defaults);
+				if (!deepEqual(data, defaults)) {
+					const candidate = candidates.find(item => deepEqual(item.data, data));
+					if (candidate) {
+						candidate.count++;
+					} else {
+						candidates.push({ data, count: 1 });
+					}
+				}
+			}
+			delete records[key];
+		}
+	}
+	return candidates.reduce<{ data: unknown; count: number } | undefined>((best, item) => (!best || item.count > best.count) ? item : best, undefined)?.data;
 }
 
 function upgradeSettings(blob: any): any {
@@ -711,6 +754,7 @@ export const useSettingsStore = defineStore("settings", {
 			// Wrapper that effectively loads the given settings. `deepAssign` is module-scope so
 			// the post-merge re-apply path in save() can share it without duplication
 			const that = this;
+			let loadedComponentIds: Array<string> = [];
 			async function applySettings(rawSettings: any) {
 				// Run any pending schema-version upgrades before the merge so old persisted blobs
 				// don't carry retired or renamed keys back onto the Pinia state
@@ -760,6 +804,7 @@ export const useSettingsStore = defineStore("settings", {
 				// any subsequent reactive access (panel watchers reading state[id].data) would throw
 				// "cannot read .data of undefined" until the component re-registered on the next tick
 				if (settingsToLoad.componentSettings instanceof Object) {
+					loadedComponentIds = Object.keys(settingsToLoad.componentSettings);
 					that.componentSettings = { ...that.componentSettings, ...settingsToLoad.componentSettings };
 					delete settingsToLoad.componentSettings;
 
@@ -827,6 +872,26 @@ export const useSettingsStore = defineStore("settings", {
 			// localStorage-only loads have no shared remote ancestor; the first board-targeted
 			// save will seed the baseline from the upload itself
 			settingsBaseline = loadedFromBoard ? snapshot(this.$state) : null;
+			if (settingsBaseline !== null) {
+				// Records registered before the load are not on the board yet
+				for (const id of Object.keys(settingsBaseline.componentSettings)) {
+					if (!loadedComponentIds.includes(id)) {
+						delete settingsBaseline.componentSettings[id];
+					}
+				}
+			}
+
+			// Layout components that registered before the load were seeded from their defaults alone. This
+			// must follow the baseline snapshot, else the next save's merge restores the removed legacy records
+			for (const [id, defaults] of componentSettingDefaults) {
+				const record = this.componentSettings[id];
+				if (record && id.startsWith(LAYOUT_COMPONENT_ID_PREFIX) && !loadedComponentIds.includes(id)) {
+					const legacyData = takeLegacyLayoutSettings(this.componentSettings, id, defaults, record.schemaVersion);
+					if (legacyData !== undefined) {
+						record.data = legacyData;
+					}
+				}
+			}
 		},
 
 		/**
@@ -1103,7 +1168,8 @@ export const useSettingsStore = defineStore("settings", {
 					console.warn(`Component settings upgrade failed for ${id}; falling back to defaults`, e);
 				}
 			}
-			const initialData = JSON.parse(JSON.stringify(defaults)) as T;
+			const legacyData = (!existing && id.startsWith(LAYOUT_COMPONENT_ID_PREFIX)) ? takeLegacyLayoutSettings(this.componentSettings, id, defaults, schemaVersion) : undefined;
+			const initialData = (legacyData ?? JSON.parse(JSON.stringify(defaults))) as T;
 			this.componentSettings[id] = { schemaVersion, data: initialData };
 			return initialData;
 		}

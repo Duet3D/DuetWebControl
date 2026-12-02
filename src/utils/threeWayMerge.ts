@@ -45,7 +45,10 @@ function cloneJson<T>(value: T): T {
 	return value === undefined ? value : JSON.parse(JSON.stringify(value));
 }
 
-function deepEqual(a: unknown, b: unknown): boolean {
+/**
+ * Structural equality of two JSON-like values, independent of object key order
+ */
+export function deepEqual(a: unknown, b: unknown): boolean {
 	if (a === b) {
 		return true;
 	}
