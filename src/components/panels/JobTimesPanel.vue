@@ -1,5 +1,5 @@
 <template>
-	<PanelCard icon="mdi-clock" :title="$t('panel.jobTimes.caption')">
+	<PanelCard icon="mdi-clock" :title="isPrinting ? $t('panel.jobTimes.captionPrinting') : $t('panel.jobTimes.caption')">
 		<!-- A lone estimate column leaves the panel short; drop the body top padding to close the gap to the title -->
 		<v-card-text class="text-center pb-2" :class="{ 'pt-0': topRowColumnCount === 1 }">
 			<v-row v-if="topRowColumnCount > 0" density="compact">

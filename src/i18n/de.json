@@ -726,6 +726,7 @@
 		},
 		"jobTimes": {
 			"caption": "Geschätzt / Gemessen",
+			"captionPrinting": "Restzeit / Verstrichen",
 			"filament": "Filamentverbrauch",
 			"file": "Dateifortschritt",
 			"slicer": "Slicer",
