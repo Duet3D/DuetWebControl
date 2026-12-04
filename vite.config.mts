@@ -12,6 +12,7 @@ import dwcVuetifySplit from './vite/dwc-vuetify-split.ts'
 import dwcComponents from './vite/dwc-components.ts'
 import dwcPluginApi from './vite/dwc-plugin-api.ts'
 import buildOutputs from './vite/build-outputs.ts'
+import dwcSbom, { sbomCollector } from './vite/sbom.ts'
 
 // Utilities
 import { defineConfig, type Plugin } from 'vite'
@@ -144,6 +145,7 @@ export default defineConfig({
 	// references) go through a separate rollup pass with its own naming. Land them under
 	// js/ so all JS lives in one folder
 	worker: {
+		plugins: () => [sbomCollector()],
 		rollupOptions: {
 			output: {
 				assetFileNames: "js/[name]-[hash][extname]",
@@ -281,6 +283,7 @@ export default defineConfig({
         ],
       },
     }),
+    dwcSbom(),
     buildOutputs(),
   ],
   define: {

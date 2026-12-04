@@ -11,7 +11,6 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
-    "sbom": "npm sbom --sbom-format cyclonedx > dist/DuetWebControl-sbom.json",
     "preview": "vite preview",
     "build-plugin": "node scripts/build-plugin.js",
     "build-plugin-pkg": "node scripts/build-plugin-pkg.js"
@@ -48,6 +47,7 @@
     "@types/node": "^26.6.11",
     "@vitejs/plugin-vue": "^6.0.11",
     "jszip": "^3.10.2",
+    "rollup-plugin-sbom": "^5.0.4",
     "sass-embedded": "^1.108.2",
     "typescript": "^6.0.3",
     "unplugin-auto-import": "^21.1.0",

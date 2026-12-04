@@ -39,12 +39,19 @@ jobs:
       - name: Build DWC
         run: npm run build
 
+      # The build checks the software BOM for the fields BSI TR-03183-2 requires, this step against the CycloneDX schema
+      - name: Validate software BOM
+        run: |
+          sudo curl -fsSL -o /usr/local/bin/cyclonedx https://github.com/CycloneDX/cyclonedx-cli/releases/download/v0.33.1/cyclonedx-linux-x64
+          sudo chmod +x /usr/local/bin/cyclonedx
+          cyclonedx validate --input-file ./dist/DuetWebControl-sbom.json --input-format json --input-version v1_7 --fail-on-errors
+
       # Besides the SD and SBC zips this picks up srcmaps.zip, which only stable
       # versions build - prerelease builds ship their maps inside the bundles
       - name: Arrange files
         run: |
           mkdir upload
-          cp ./dist/DuetWebControl-*.zip ./upload/
+          cp ./dist/DuetWebControl-*.zip ./dist/DuetWebControl-sbom.json ./upload/
           ls -l ./upload
 
       - name: Attach zips
@@ -53,6 +60,12 @@ jobs:
           name: zips
           path: ./upload/*.zip
           compression-level: 0
+
+      - name: Attach software BOM
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: sbom
+          path: ./upload/DuetWebControl-sbom.json
 
       - name: Upload files to testing directory
         uses: Creepios/sftp-action@v1.0.5

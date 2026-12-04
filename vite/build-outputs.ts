@@ -5,6 +5,8 @@ import { gzipSync } from "node:zlib";
 import JSZip from "jszip";
 import type { Plugin, ResolvedConfig } from "vite";
 
+import { writeSbom } from "./sbom.ts";
+
 // Recursively collect every file path under a directory
 async function walk(dir: string): Promise<string[]> {
 	const entries = await readdir(dir, { withFileTypes: true });
@@ -38,6 +40,7 @@ async function makeZip(zipPath: string, files: string[], outDir: string, extra: 
  *  - a `.gz` sibling for every asset, since a standalone Duet's HTTP server serves pre-gzipped files
  *  - DuetWebControl-SD.zip: the gzipped assets plus raw fonts, for the board's SD card
  *  - DuetWebControl-SBC.zip: the uncompressed assets, for DSF / SBC installs
+ *  - <productName>-sbom.json: the BSI TR-03183-2 SBOM of the two zips, see vite/sbom.ts
  *  - <productName>-srcmaps.zip: the maps of a hidden-sourcemap build, kept out of the two deployment zips and
  *    published alongside a release for offline stack trace lookups, see scripts/resolve-stack.js
  * Set the NOZIP env var to skip the zip step (gzipping still runs)
@@ -87,6 +90,8 @@ export default function buildOutputs(): Plugin {
 				files.filter((f) => !/\.(gz|zip)$/.test(f) && !(hiddenSourcemaps && f.endsWith(".map"))),
 				outDir,
 			);
+
+			await writeSbom(root, outDir, ["DuetWebControl-SD.zip", "DuetWebControl-SBC.zip"]);
 
 			// Maps are only useful next to the build they came from, so stamp the bundle with the
 			// product and version it belongs to - OEM forks rename the product
