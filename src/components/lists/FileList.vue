@@ -348,7 +348,7 @@
 
 	<v-menu v-model="contextMenu.shown" :target="[contextMenu.x, contextMenu.y]">
 		<v-list density="compact">
-			<v-list-item v-if="contextMenu.target && !contextMenu.target.isDirectory" @click="openFromContext">
+			<v-list-item v-if="contextMenu.target && !contextMenu.target.isDirectory && !isBinaryTarget" @click="openFromContext">
 				<template #prepend>
 					<v-icon>{{ openIcon }}</v-icon>
 				</template>
@@ -368,12 +368,18 @@
 				</template>
 				<v-list-item-title>{{ $t("list.fileList.fileInfo") }}</v-list-item-title>
 			</v-list-item>
-			<v-list-item v-if="contextMenu.target && !contextMenu.target.isDirectory"
+			<v-list-item v-if="contextMenu.target && !contextMenu.target.isDirectory && !isBinaryTarget"
 						 @click="editFromContext">
 				<template #prepend>
 					<v-icon>mdi-file-document-edit</v-icon>
 				</template>
 				<v-list-item-title>{{ $t("list.fileList.edit") }}</v-list-item-title>
+			</v-list-item>
+			<v-list-item v-if="installPlan" :disabled="!firmwareController.canInstall()" @click="installFromContext">
+				<template #prepend>
+					<v-icon>mdi-update</v-icon>
+				</template>
+				<v-list-item-title>{{ $t("list.fileList.installFirmware") }}</v-list-item-title>
 			</v-list-item>
 			<v-list-item v-if="canRunAsMacro" @click="runMacroFromContext">
 				<template #prepend>
@@ -948,13 +954,19 @@ watch(directoryModel, (newDir) => {
 	}
 });
 
+// Firmware binaries can be neither opened nor edited, so clicking one in the file explorer downloads it instead
+const BINARY_FILE_RE = /\.(bin|uf2)$/i;
+const binaryDownloads = computed(() => fileMode.value === "files" && !props.noDownload);
+
 function onRowClick(_event: unknown, payload: { item: FileBrowserItem }) {
 	const item = payload.item;
 	if (item.isDirectory) {
 		browser.navigateInto(item.name);
-		return;
+	} else if (binaryDownloads.value && BINARY_FILE_RE.test(item.name)) {
+		downloadFile(browser.directory.value, item);
+	} else {
+		emit("fileClick", item, browser.directory.value);
 	}
-	emit("fileClick", item, browser.directory.value);
 }
 
 // #endregion
@@ -1555,6 +1567,24 @@ const canRunAsMacro = computed(() => {
 	return RUN_MACRO_FILE_RE.test(target.name);
 });
 
+const isBinaryTarget = computed(() => fileMode.value === "files" && contextMenu.target !== null && BINARY_FILE_RE.test(contextMenu.target.name));
+
+const installPlan = computed(() => {
+	const target = contextMenu.target;
+	const dir = browser.directory.value;
+	if (!target || target.isDirectory || !Path.startsWith(dir, machineStore.model.directories.firmware) || Path.isSystemPath(dir, machineStore.model.directories.system)) {
+		return null;
+	}
+	return firmwareController.planInstall(dir, target.name);
+});
+
+function installFromContext(): void {
+	contextMenu.shown = false;
+	if (installPlan.value) {
+		firmwareController.confirmInstall(installPlan.value);
+	}
+}
+
 const canDuplicateFilament = computed(() => {
 	const target = contextMenu.target;
 	return target !== null && target.isDirectory && inFilamentsRoot.value;
@@ -1688,22 +1718,29 @@ async function startDownload() {
 	}
 
 	const dir = browser.directory.value;
-	const singleFile = items.length === 1 && !items[0].isDirectory;
+	if (items.length === 1 && !items[0].isDirectory) {
+		await downloadFile(dir, items[0]);
+		return;
+	}
+
 	try {
-		if (singleFile) {
-			const file = items[0];
-			const blob = await machineStore.download({ filename: Path.combine(dir, file.name), type: "blob" });
-			saveBlob(file.name, blob);
-		} else {
-			await downloadAsZip(dir, items);
-		}
+		await downloadAsZip(dir, items);
 	} catch (e) {
 		if (!(e instanceof OperationCancelledError)) {
 			console.warn(e);
-			const title = singleFile
-				? i18n.global.t("notification.fileTransfer.download.error", [items[0].name])
-				: i18n.global.t("notification.fileTransfer.compress.errorTitle");
-			uiStore.notifyError(e, title);
+			uiStore.notifyError(e, i18n.global.t("notification.fileTransfer.compress.errorTitle"));
+		}
+	}
+}
+
+async function downloadFile(directory: string, file: FileBrowserItem): Promise<void> {
+	try {
+		const blob = await machineStore.download({ filename: Path.combine(directory, file.name), type: "blob" });
+		saveBlob(file.name, blob);
+	} catch (e) {
+		if (!(e instanceof OperationCancelledError)) {
+			console.warn(e);
+			uiStore.notifyError(e, i18n.global.t("notification.fileTransfer.download.error", [file.name]));
 		}
 	}
 }

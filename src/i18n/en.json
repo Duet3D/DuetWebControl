@@ -64,6 +64,7 @@
 		"update": {
 			"title": "Install firmware update?",
 			"prompt": "The uploaded files include firmware updates. Do you want to start installation now?",
+			"promptInstall": "Do you want to install {0} now?",
 			"mainBoard": "Main board firmware",
 			"expansionBoard": "Expansion board #{0} firmware",
 			"wifiServer": "WiFi server firmware",
@@ -402,7 +403,11 @@
 			"ambiguous": "The dropped files were not recognised as G-code or update packages. Open the File Explorer to upload them manually.",
 			"notConnectedTitle": "Not connected",
 			"notConnected": "Connect to a machine before uploading files.",
-			"startSingleFile": "Only a single G-code file can be uploaded and started at a time."
+			"startSingleFile": "Only a single G-code file can be uploaded and started at a time.",
+			"updatePostponedTitle": "Firmware update postponed",
+			"updatePostponed": "The firmware files have been uploaded. Install them from the firmware directory once the machine is idle.",
+			"updateBusyTitle": "Firmware update not possible",
+			"updateBusy": "Firmware can only be installed while the machine is idle."
 		}
 	},
 	"error": {
@@ -621,6 +626,7 @@
 			"edit": "Edit",
 			"fileInfo": "File Info",
 			"runMacro": "Run Macro",
+			"installFirmware": "Install Firmware",
 			"copyPath": "Copy Path",
 			"pathCopied": "Path copied!",
 			"download": "Download",

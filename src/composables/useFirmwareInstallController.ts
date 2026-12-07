@@ -13,6 +13,7 @@
 // and prompts for a firmware reset when config.g was replaced
 
 import { OperationCancelledError, PollConnector, RestConnector } from "@duet3d/connectors";
+import { MachineStatus } from "@duet3d/objectmodel";
 import type { InjectionKey } from "vue";
 
 import { type FirmwareUpdatePlan, PluginBundleDetectedError, useFirmwareInstall } from "@/composables/useFirmwareInstall";
@@ -30,6 +31,9 @@ const sbcBundle = /^duetwebcontrol-sbc(.*)\.zip$/i;
 
 export interface FirmwareInstallController {
 	runFirmwareUpload(files: Array<File>): Promise<void>;
+	planInstall(directory: string, fileName: string): FirmwareUpdatePlan | null;
+	canInstall(): boolean;
+	confirmInstall(plan: FirmwareUpdatePlan): void;
 	firmwareDialog: { shown: boolean; plan: FirmwareUpdatePlan | null };
 	configUpdatedDialog: { shown: boolean };
 	onFirmwareUpdateConfirmed(): Promise<void>;
@@ -113,9 +117,12 @@ export function useFirmwareInstallController(): FirmwareInstallController {
 			}
 
 			if (firmwareInstall.hasPendingUpdates(plan)) {
-				firmwareDialog.plan = plan;
-				firmwareDialog.shown = true;
-				return;
+				if (canInstall()) {
+					firmwareDialog.plan = plan;
+					firmwareDialog.shown = true;
+					return;
+				}
+				uiStore.makeNotification(LogLevel.warning, i18n.global.t("notification.upload.updatePostponedTitle"), i18n.global.t("notification.upload.updatePostponed"));
 			}
 
 			maybePromptConfigReset(plan);
@@ -132,10 +139,30 @@ export function useFirmwareInstallController(): FirmwareInstallController {
 		}
 	}
 
+	// M997 stops the machine and switches the heaters off, which would kill a running job
+	function canInstall(): boolean {
+		return !uiStore.uiFrozen && !isPrinting(machineStore.model.state.status) && machineStore.model.state.status !== MachineStatus.updating;
+	}
+
+	// Install a binary that is already stored on the machine, see useFirmwareInstall.planInstall
+	function confirmInstall(plan: FirmwareUpdatePlan): void {
+		firmwareDialog.plan = plan;
+		firmwareDialog.shown = true;
+	}
+
 	async function onFirmwareUpdateConfirmed() {
 		const plan = firmwareDialog.plan;
 		firmwareDialog.plan = null;
 		if (!plan) {
+			return;
+		}
+		if (!canInstall()) {
+			if (plan.installFile !== null) {
+				uiStore.makeNotification(LogLevel.warning, i18n.global.t("notification.upload.updateBusyTitle"), i18n.global.t("notification.upload.updateBusy"));
+			} else {
+				uiStore.makeNotification(LogLevel.warning, i18n.global.t("notification.upload.updatePostponedTitle"), i18n.global.t("notification.upload.updatePostponed"));
+				maybePromptConfigReset(plan);
+			}
 			return;
 		}
 		try {
@@ -174,6 +201,9 @@ export function useFirmwareInstallController(): FirmwareInstallController {
 
 	return {
 		runFirmwareUpload,
+		planInstall: firmwareInstall.planInstall,
+		canInstall,
+		confirmInstall,
 		firmwareDialog,
 		configUpdatedDialog,
 		onFirmwareUpdateConfirmed,

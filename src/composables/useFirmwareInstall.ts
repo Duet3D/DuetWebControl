@@ -70,7 +70,21 @@ export interface FirmwareUpdatePlan {
 	 * Whether PanelDue firmware was uploaded
 	 */
 	display: boolean;
+
+	/**
+	 * Path of the single firmware file to install from where it is stored or null to let the firmware pick each
+	 * module's file by its default name. Expansion boards always use the default name, see planInstall
+	 */
+	installFile: string | null;
 }
+
+/**
+ * Board or module a firmware binary is meant for, see {@link useFirmwareInstall}
+ */
+type UpdateTarget =
+	{ kind: "firmware"; name: string; canAddresses: Array<number> } |
+	{ kind: "wifiServer"; name: string } |
+	{ kind: "display"; name: string };
 
 interface ClassifyContext {
 	directories: {
@@ -114,9 +128,10 @@ export function useFirmwareInstall() {
 	// (Duet2CombinedFirmware-3.7.0.bin) and a browser de-duplicates it into Duet2CombinedFirmware (1).bin,
 	// yet both have to resolve to the canonical name the firmware looks for
 	function matchesBoardBinary(boardValue: string, fileName: string): boolean {
-		const binRegEx = new RegExp(boardValue.replace(/\.bin$/, "(.*)\\.bin"), "i");
-		const uf2RegEx = new RegExp(boardValue.replace(/\.uf2$/, "(.*)\\.uf2"), "i");
-		return binRegEx.test(fileName) || uf2RegEx.test(fileName);
+		const binRegEx = new RegExp("^" + boardValue.replace(/\.bin$/, "(.*)\\.bin") + "$", "i");
+		const uf2RegEx = new RegExp("^" + boardValue.replace(/\.uf2$/, "(.*)\\.uf2") + "$", "i");
+		const baseName = Path.extractFileName(fileName);
+		return binRegEx.test(baseName) || uf2RegEx.test(baseName);
 	}
 
 	// Match a firmware binary against every board, not just the first hit: identical boards (e.g.
@@ -139,6 +154,44 @@ export function useFirmwareInstall() {
 	{
 		const value = ctx.mainboard ? ctx.mainboard[key] : null;
 		return (typeof value === "string" && value.length > 0 && matchesBoardBinary(value, fileName)) ? value : null;
+	}
+
+	// Shared by uploads and the Install action of the file list, so both always agree on what a binary updates
+	function findUpdateTarget(ctx: ClassifyContext, fileName: string): UpdateTarget | null {
+		const firmware = findFirmwareName(ctx, fileName);
+		if (firmware) {
+			return { kind: "firmware", ...firmware };
+		}
+
+		if (!ctx.hasSbc && ctx.hasWifi) {
+			const wifiServer = ctx.mainboard ? ctx.mainboard.wifiFirmwareFileName : null;
+			if (wifiServer !== null && wifiServer.length > 0 && matchesBoardBinary(wifiServer, fileName)) {
+				return { kind: "wifiServer", name: wifiServer };
+			}
+		}
+
+		if (/\.bin$/i.test(fileName) && matchesBoardBinary(panelDueFirmwareFile, fileName)) {
+			return { kind: "display", name: panelDueFirmwareFile };
+		}
+		return null;
+	}
+
+	function applyUpdateTarget(plan: FirmwareUpdatePlan, target: UpdateTarget): void {
+		switch (target.kind) {
+			case "firmware":
+				for (const canAddress of target.canAddresses) {
+					if (!plan.firmwareBoards.includes(canAddress)) {
+						plan.firmwareBoards.push(canAddress);
+					}
+				}
+				break;
+			case "wifiServer":
+				plan.wifiServer = true;
+				break;
+			case "display":
+				plan.display = true;
+				break;
+		}
 	}
 
 	function isWebFile(fileName: string): boolean {
@@ -219,14 +272,10 @@ export function useFirmwareInstall() {
 			return Path.combine(ctx.directories.web, name);
 		}
 
-		const firmware = findFirmwareName(ctx, name);
-		if (firmware) {
-			for (const canAddress of firmware.canAddresses) {
-				if (!plan.firmwareBoards.includes(canAddress)) {
-					plan.firmwareBoards.push(canAddress);
-				}
-			}
-			return Path.combine(ctx.directories.firmware, firmware.name);
+		const target = findUpdateTarget(ctx, name);
+		if (target) {
+			applyUpdateTarget(plan, target);
+			return Path.combine(ctx.directories.firmware, target.name);
 		}
 
 		if (ctx.hasSbc) {
@@ -241,20 +290,7 @@ export function useFirmwareInstall() {
 			return Path.combine(ctx.directories.firmware, iapSd);
 		}
 
-		// The WiFi server binary is matched against board metadata too
-		if (!ctx.hasSbc && ctx.hasWifi) {
-			const wifiServer = ctx.mainboard ? ctx.mainboard.wifiFirmwareFileName : null;
-			if (wifiServer !== null && wifiServer.length > 0 && matchesBoardBinary(wifiServer, name)) {
-				plan.wifiServer = true;
-				return Path.combine(ctx.directories.firmware, wifiServer);
-			}
-		}
-
 		if (/\.bin$/i.test(name) || /\.uf2$/i.test(name)) {
-			if (matchesBoardBinary(panelDueFirmwareFile, name)) {
-				plan.display = true;
-				return Path.combine(ctx.directories.firmware, panelDueFirmwareFile);
-			}
 			return Path.combine(ctx.directories.firmware, name);
 		}
 
@@ -277,6 +313,7 @@ export function useFirmwareInstall() {
 			firmwareBoards: [],
 			wifiServer: false,
 			display: false,
+			installFile: null
 		};
 
 		const expanded: Array<File> = [];
@@ -308,6 +345,40 @@ export function useFirmwareInstall() {
 			}
 		}
 
+		return plan;
+	}
+
+	/**
+	 * Plan the installation of a firmware binary that is already stored on the machine
+	 * @param directory Directory holding the file
+	 * @param fileName Name of the file
+	 * @returns Update plan or null if no board or module takes the file
+	 */
+	function planInstall(directory: string, fileName: string): FirmwareUpdatePlan | null {
+		const ctx = buildContext();
+		const target = findUpdateTarget(ctx, fileName);
+		if (target === null) {
+			return null;
+		}
+
+		// Expansion boards fetch their firmware by its default name from the firmware directory, M997 B ignores P
+		if (target.kind === "firmware" && (!Path.equals(directory, ctx.directories.firmware) || fileName.toLowerCase() !== target.name.toLowerCase())) {
+			target.canAddresses = target.canAddresses.filter((canAddress) => canAddress === 0);
+			if (target.canAddresses.length === 0) {
+				return null;
+			}
+		}
+
+		const plan: FirmwareUpdatePlan = {
+			files: [],
+			webInterfaceTouched: false,
+			configReplaced: false,
+			firmwareBoards: [],
+			wifiServer: false,
+			display: false,
+			installFile: Path.combine(directory, fileName)
+		};
+		applyUpdateTarget(plan, target);
 		return plan;
 	}
 
@@ -412,39 +483,10 @@ export function useFirmwareInstall() {
 			machineStore.reloadAfterReconnect = true;
 		}
 
-		// Expansion boards first, one M997 per CAN address
-		for (const canAddress of plan.firmwareBoards) {
-			if (canAddress > 0) {
-				machineStore.boardBeingUpdated = canAddress;
-				try {
-					await machineStore.sendCode(`M997 B${canAddress}`);
-					await waitForUpdate();
-				} catch (e) {
-					if (!(e instanceof DisconnectedError)) {
-						console.warn(e);
-						uiStore.notifyError(e, i18n.global.t("generic.error"));
-					}
-				}
-			}
-		}
-
-		// Main board + ancillary modules combined into a single M997 Sa:b:c
-		const modules: Array<number> = [];
-		if (plan.firmwareBoards.includes(0)) {
-			modules.push(0);
-		}
-		if (plan.wifiServer) {
-			modules.push(1);
-		}
-		// Modules 2 (WiFi SPIFFS) and 3 (WiFi bootloader) are intentionally not exposed here
-		if (plan.display) {
-			modules.push(4);
-		}
-
-		if (modules.length > 0) {
-			machineStore.boardBeingUpdated = 0;
+		async function sendUpdateCode(board: number, code: string): Promise<void> {
+			machineStore.boardBeingUpdated = board;
 			try {
-				await machineStore.sendCode(`M997 S${modules.join(":")}`);
+				await machineStore.sendCode(code);
 				await waitForUpdate();
 			} catch (e) {
 				if (!(e instanceof DisconnectedError)) {
@@ -452,6 +494,33 @@ export function useFirmwareInstall() {
 					uiStore.notifyError(e, i18n.global.t("generic.error"));
 				}
 			}
+		}
+
+		// Expansion boards first, one M997 per CAN address
+		for (const canAddress of plan.firmwareBoards) {
+			if (canAddress > 0) {
+				await sendUpdateCode(canAddress, `M997 B${canAddress}`);
+			}
+		}
+
+		// The PanelDue next and on its own, because DSF versions before 3.7.2 perform an M997 that includes the main board
+		// themselves and drop the other modules. A plan with a file to install has only one module, so P is never shared
+		const fileParameter = plan.installFile ? ` P"${Path.escapeFilename(plan.installFile)}"` : "";
+		if (plan.display) {
+			await sendUpdateCode(0, `M997 S4${fileParameter}`);
+		}
+
+		// Main board and WiFi module combined into a single M997 Sa:b. Modules 2 (WiFi SPIFFS) and 3 (WiFi
+		// bootloader) are intentionally not exposed here
+		const modules: Array<number> = [];
+		if (plan.firmwareBoards.includes(0)) {
+			modules.push(0);
+		}
+		if (plan.wifiServer) {
+			modules.push(1);
+		}
+		if (modules.length > 0) {
+			await sendUpdateCode(0, `M997 S${modules.join(":")}${fileParameter}`);
 		}
 
 		machineStore.boardBeingUpdated = -1;
@@ -479,6 +548,7 @@ export function useFirmwareInstall() {
 
 	return {
 		planFiles,
+		planInstall,
 		hasPendingUpdates,
 		cleanupWebAssets,
 		runUpdate

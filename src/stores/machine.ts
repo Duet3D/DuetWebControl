@@ -1,5 +1,5 @@
 import { BaseConnector, CancellationToken, CodeBufferError, connect, DisconnectedError, FileListItem, FileNotFoundError, InvalidPasswordError, NetworkError, OnProgressCallback, OperationFailedError, PollConnector, RestConnector } from "@duet3d/connectors";
-import ObjectModel, { CodeChannel, GCodeFileInfo, initObject, MachineStatus, MessageType, Plugin } from "@duet3d/objectmodel";
+import ObjectModel, { type Authoritative, CodeChannel, GCodeFileInfo, initObject, MachineStatus, MessageType, Plugin } from "@duet3d/objectmodel";
 import type JSZip from "jszip";
 import { defineStore } from "pinia";
 
@@ -371,7 +371,7 @@ export const useMachineStore = defineStore("machine", {
 					onReconnected(connector: BaseConnector): void {
 						useUiStore().closeNotifications(true);
 					},
-					onUpdate(connector: BaseConnector, data: any, authoritative?: boolean): void {
+					onUpdate(connector: BaseConnector, data: any, authoritative?: Authoritative): void {
 						that.updateModel(data, authoritative);
 					},
 					onVolumeChanged(connector: BaseConnector, volumeIndex: number): void {
@@ -1169,7 +1169,7 @@ export const useMachineStore = defineStore("machine", {
 		 * @param context Action context
 		 * @param payload Updated model data
 		 */
-		updateModel(payload: any, authoritative: boolean = false) {
+		updateModel(payload: any, authoritative: Authoritative = false) {
 			const lastBeepFrequency = this.model.state.beep ? this.model.state.beep.frequency : null;
 			const lastBeepDuration = this.model.state.beep ? this.model.state.beep.duration : null;
 			const lastDisplayMessage = this.model.state.displayMessage; const lastStatus = this.model.state.status;

@@ -64,6 +64,7 @@
 		"update": {
 			"title": "Firmware-Update installieren?",
 			"prompt": "Die hochgeladenen Dateien enthalten Firmware-Aktualisierungen. Soll die Installation jetzt gestartet werden?",
+			"promptInstall": "Soll {0} jetzt installiert werden?",
 			"mainBoard": "Mainboard-Firmware",
 			"expansionBoard": "Firmware Erweiterungsboard #{0}",
 			"wifiServer": "WLAN-Server-Firmware",
@@ -402,7 +403,11 @@
 			"ambiguous": "Die abgelegten Dateien wurden nicht als G-Code oder Update-Paket erkannt. Öffnen Sie den Datei-Explorer, um sie manuell hochzuladen.",
 			"notConnectedTitle": "Nicht verbunden",
 			"notConnected": "Stellen Sie eine Verbindung zu einer Maschine her, bevor Sie Dateien hochladen.",
-			"startSingleFile": "Es kann nur eine einzelne G-Code-Datei hochgeladen und gestartet werden."
+			"startSingleFile": "Es kann nur eine einzelne G-Code-Datei hochgeladen und gestartet werden.",
+			"updatePostponedTitle": "Firmware-Update verschoben",
+			"updatePostponed": "Die Firmware-Dateien wurden hochgeladen. Sie können aus dem Firmware-Verzeichnis installiert werden, sobald die Maschine im Leerlauf ist.",
+			"updateBusyTitle": "Firmware-Update nicht möglich",
+			"updateBusy": "Firmware kann nur installiert werden, während die Maschine im Leerlauf ist."
 		}
 	},
 	"error": {
@@ -611,6 +616,7 @@
 			"edit": "Bearbeiten",
 			"fileInfo": "Dateiinfo",
 			"runMacro": "Makro ausführen",
+			"installFirmware": "Firmware installieren",
 			"copyPath": "Pfad kopieren",
 			"pathCopied": "Pfad kopiert!",
 			"download": "Herunterladen",

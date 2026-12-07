@@ -64,6 +64,7 @@
 		"update": {
 			"title": "Firmware-update installeren?",
 			"prompt": "De geuploade bestanden bevatten firmware-updates. Wilt u de installatie nu starten?",
+			"promptInstall": "Wilt u {0} nu installeren?",
 			"mainBoard": "Firmware hoofdbord",
 			"expansionBoard": "Firmware uitbreidingsbord #{0}",
 			"wifiServer": "Firmware WiFi-server",
@@ -401,7 +402,11 @@
 			"ambiguous": "De gesleepte bestanden zijn niet herkend als G-code of updatepakket. Open de Verkenner om ze handmatig te uploaden.",
 			"notConnectedTitle": "Niet verbonden",
 			"notConnected": "Maak verbinding met een machine voordat u bestanden uploadt.",
-			"startSingleFile": "Er kan maar een G-codebestand tegelijk worden geupload en gestart."
+			"startSingleFile": "Er kan maar een G-codebestand tegelijk worden geupload en gestart.",
+			"updatePostponedTitle": "Firmware-update uitgesteld",
+			"updatePostponed": "De firmwarebestanden zijn geupload. Installeer ze vanuit de firmwaremap zodra de machine niet bezig is.",
+			"updateBusyTitle": "Firmware-update niet mogelijk",
+			"updateBusy": "Firmware kan alleen worden geinstalleerd als de machine niet bezig is."
 		}
 	},
 	"error": {
@@ -610,6 +615,7 @@
 			"edit": "Bewerken",
 			"fileInfo": "Bestandsinformatie",
 			"runMacro": "Macro uitvoeren",
+			"installFirmware": "Firmware installeren",
 			"copyPath": "Pad kopieren",
 			"pathCopied": "Pad gekopieerd!",
 			"download": "Downloaden",

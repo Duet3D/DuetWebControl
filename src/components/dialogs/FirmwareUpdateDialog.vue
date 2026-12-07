@@ -1,5 +1,5 @@
 <template>
-	<v-dialog v-model="shown" persistent width="720" no-click-animation @keydown.escape="cancel">
+	<v-dialog v-model="shown" persistent width="720" no-click-animation @keydown.escape="cancel" @after-leave="displayedPlan = props.plan">
 		<v-card>
 			<v-card-title>
 				<v-icon class="mr-2">mdi-package-down</v-icon>
@@ -7,7 +7,7 @@
 			</v-card-title>
 
 			<v-card-text>
-				<p>{{ $t("dialog.update.prompt") }}</p>
+				<p>{{ installFileName ? $t("dialog.update.promptInstall", [installFileName]) : $t("dialog.update.prompt") }}</p>
 
 				<ul v-if="summaryLines.length > 0" class="mt-3 ml-4">
 					<li v-for="(line, idx) in summaryLines" :key="idx">{{ line }}</li>
@@ -35,6 +35,7 @@
 import type { FirmwareUpdatePlan } from "@/composables/useFirmwareInstall";
 import i18n from "@/i18n";
 import { useMachineStore } from "@/stores/machine";
+import Path from "@/utils/path";
 
 const props = defineProps<{
 	plan: FirmwareUpdatePlan | null;
@@ -48,8 +49,18 @@ const emit = defineEmits<{
 
 const machineStore = useMachineStore();
 
+// The owner drops the plan as soon as the dialog is answered, so keep showing it while the dialog fades out
+const displayedPlan = shallowRef(props.plan);
+watch(() => props.plan, (plan) => {
+	if (plan !== null) {
+		displayedPlan.value = plan;
+	}
+});
+
+const installFileName = computed(() => displayedPlan.value?.installFile ? Path.extractFileName(displayedPlan.value.installFile) : null);
+
 const summaryLines = computed<Array<string>>(() => {
-	const plan = props.plan;
+	const plan = displayedPlan.value;
 	if (!plan) {
 		return [];
 	}

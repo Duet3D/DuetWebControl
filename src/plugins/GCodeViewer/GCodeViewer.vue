@@ -1217,15 +1217,16 @@ function autoLoadRunningJob() {
 }
 
 async function loadRunningJob(live = true) {
-	if (!job.value.file) {
+	const fileName = job.value.file?.fileName;
+	if (!fileName) {
 		return;
 	}
-	selectedFile.value = job.value.file.fileName;
+	selectedFile.value = fileName;
 	followingJob.value = live;
 	autoLoadedJobKey.value = jobFileStore.fileKey;
 	beginDownload();
 	try {
-		const blob = await machineStore.download({ filename: job.value.file.fileName, type: "text" }, false, false, false, false, downloadProgress);
+		const blob = await machineStore.download({ filename: fileName, type: "text" }, false, false, false, false, downloadProgress);
 		await loadText(String(blob));
 		await whenReady();
 		viewer?.loadObjectBoundaries(plainObjects(job.value.build?.objects));
