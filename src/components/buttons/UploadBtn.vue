@@ -224,9 +224,10 @@ export default Vue.extend({
 			let result: string | null = null;
 			for (const board of store.state.machine.model.boards) {
 				if (board && board.firmwareFileName) {
-					const binRegEx = new RegExp(board.firmwareFileName.replace(/\.bin$/, "(.*)\\.bin"), "i");
-					const uf2RegEx = new RegExp(board.firmwareFileName.replace(/\.uf2$/, "(.*)\\.uf2"), "i");
-					if (binRegEx.test(fileName) || uf2RegEx.test(fileName)) {
+					const binRegEx = new RegExp("^" + board.firmwareFileName.replace(/\.bin$/, "(.*)\\.bin") + "$", "i");
+					const uf2RegEx = new RegExp("^" + board.firmwareFileName.replace(/\.uf2$/, "(.*)\\.uf2") + "$", "i");
+					const baseName = Path.extractFileName(fileName);
+					if (binRegEx.test(baseName) || uf2RegEx.test(baseName)) {
 						result = board.firmwareFileName;
 						this.updates.firmwareBoards.push(board.canAddress || 0);
 					}
@@ -238,9 +239,10 @@ export default Vue.extend({
 			for (const board of store.state.machine.model.boards) {
 				if (board && board[key]) {
 					const boardValue = board[key] as string;
-					const binRegEx = new RegExp(boardValue.replace(/\.bin$/, "(.*)\\.bin"), "i");
-					const uf2RegEx = new RegExp(boardValue.replace(/\.uf2$/, "(.*)\\.uf2"), "i");
-					if (binRegEx.test(fileName) || uf2RegEx.test(fileName)) {
+					const binRegEx = new RegExp("^" + boardValue.replace(/\.bin$/, "(.*)\\.bin") + "$", "i");
+					const uf2RegEx = new RegExp("^" + boardValue.replace(/\.uf2$/, "(.*)\\.uf2") + "$", "i");
+					const baseName = Path.extractFileName(fileName);
+					if (binRegEx.test(baseName) || uf2RegEx.test(baseName)) {
 						return boardValue;
 					}
 				}
@@ -490,17 +492,14 @@ export default Vue.extend({
 			for (let i = 0; i < this.updates.firmwareBoards.length; i++) {
 				const boardToUpdate = this.updates.firmwareBoards[i];
 				if (boardToUpdate > 0) {
-					store.commit("machine/setBoardBeingUpdated", boardToUpdate);
-					try {
-						await store.dispatch("machine/sendCode", `M997 B${boardToUpdate}`);
-						await this.waitForUpdate();
-					} catch (e) {
-						if (!(e instanceof DisconnectedError)) {
-							console.warn(e);
-							this.$log(LogType.error, this.$t("generic.error"), getErrorMessage(e));
-						}
-					}
+					await this.sendUpdateCode(boardToUpdate, `M997 B${boardToUpdate}`);
 				}
+			}
+
+			// The PanelDue next and on its own, because DSF performs an M997 that includes the main board itself and drops the other modules
+			if (this.updates.display) {
+				this.updates.codeSent = true;
+				await this.sendUpdateCode(0, "M997 S4");
 			}
 
 			// Update other modules if applicable
@@ -515,22 +514,10 @@ export default Vue.extend({
 				modules.push(2);
 			}
 			// module 3 means put wifi server into bootloader mode, not supported here
-			if (this.updates.display) {
-				modules.push(4);
-			}
 
 			if (modules.length > 0) {
-				store.commit("machine/setBoardBeingUpdated", 0);
 				this.updates.codeSent = true;
-				try {
-					await store.dispatch("machine/sendCode", `M997 S${modules.join(':')}`);
-					await this.waitForUpdate();
-				} catch (e) {
-					if (!(e instanceof DisconnectedError)) {
-						console.warn(e);
-						this.$log(LogType.error, this.$t("generic.error"), getErrorMessage(e));
-					}
-				}
+				await this.sendUpdateCode(0, `M997 S${modules.join(":")}`);
 			}
 
 			// Update complete
@@ -539,6 +526,18 @@ export default Vue.extend({
 
 			// Ask for a firmware reset if expansion boards but not the main board have been updated
 			this.confirmReset = !modules.includes(0) && this.updates.firmwareBoards.some(board => board > 0);
+		},
+		async sendUpdateCode(board: number, code: string) {
+			store.commit("machine/setBoardBeingUpdated", board);
+			try {
+				await store.dispatch("machine/sendCode", code);
+				await this.waitForUpdate();
+			} catch (e) {
+				if (!(e instanceof DisconnectedError)) {
+					console.warn(e);
+					this.$log(LogType.error, this.$t("generic.error"), getErrorMessage(e));
+				}
+			}
 		},
 		async waitForUpdate() {
 			do {

@@ -97,17 +97,17 @@ export default Vue.extend({
 		isFirmwareFile(): boolean {
 			if (this.isFirmwareDirectory && (this.selection.length === 1) && !this.selection[0].isDirectory) {
 				if (store.state.machine.model.boards.some(board => board.wifiFirmwareFileName === this.selection[0].name) ||
-					/DuetWiFiSocketServer(.*)\.bin/i.test(this.selection[0].name) || /DuetWiFiServer(.*)\.bin/i.test(this.selection[0].name))
+					/^DuetWiFiSocketServer(.*)\.bin$/i.test(this.selection[0].name) || /^DuetWiFiServer(.*)\.bin$/i.test(this.selection[0].name))
 				{
 					return true;
 				}
-				if (/PanelDue(.*)\.bin/i.test(this.selection[0].name) || /DuetScreen(.*)\.bin/i.test(this.selection[0].name)) {
+				if (/^PanelDue(.*)\.bin$/i.test(this.selection[0].name) || /^DuetScreen(.*)\.bin$/i.test(this.selection[0].name)) {
 					return true;
 				}
 				return store.state.machine.model.boards.some((board, index) => {
 					if (board && board.firmwareFileName && (board.canAddress || index === 0)) {
-						const binRegEx = new RegExp(board.firmwareFileName.replace(/\.bin$/, '(.*)\\.bin'), 'i');
-						const uf2RegEx = new RegExp(board.firmwareFileName.replace(/\.uf2$/, '(.*)\\.uf2'), 'i');
+						const binRegEx = new RegExp("^" + board.firmwareFileName.replace(/\.bin$/, '(.*)\\.bin') + "$", 'i');
+						const uf2RegEx = new RegExp("^" + board.firmwareFileName.replace(/\.uf2$/, '(.*)\\.uf2') + "$", 'i');
 						if (binRegEx.test(this.selection[0].name) || uf2RegEx.test(this.selection[0].name)) {
 							return true;
 						}
@@ -171,16 +171,16 @@ export default Vue.extend({
 		async installFile() {
 			let module = -1, boardIndex = -1;
 			if (store.state.machine.model.boards.some(board => board.wifiFirmwareFileName === this.selection[0].name) ||
-				/DuetWiFiSocketServer(.*)\.bin/i.test(this.selection[0].name) || /DuetWiFiServer(.*)\.bin/i.test(this.selection[0].name))
+				/^DuetWiFiSocketServer(.*)\.bin$/i.test(this.selection[0].name) || /^DuetWiFiServer(.*)\.bin$/i.test(this.selection[0].name))
 			{
 				module = 1;
-			} else if (/PanelDue(.*)\.bin/i.test(this.selection[0].name) || /DuetScreen(.*)\.bin/i.test(this.selection[0].name)) {
+			} else if (/^PanelDue(.*)\.bin$/i.test(this.selection[0].name) || /^DuetScreen(.*)\.bin$/i.test(this.selection[0].name)) {
 				module = 4;
 			} else {
 				store.state.machine.model.boards.forEach((board, index) => {
 					if (board && board.firmwareFileName && (board.canAddress || index === 0)) {
-						const binRegEx = new RegExp(board.firmwareFileName.replace(/\.bin$/, '(.*)\\.bin'), 'i');
-						const uf2RegEx = new RegExp(board.firmwareFileName.replace(/\.uf2$/, '(.*)\\.uf2'), 'i');
+						const binRegEx = new RegExp("^" + board.firmwareFileName.replace(/\.bin$/, '(.*)\\.bin') + "$", 'i');
+						const uf2RegEx = new RegExp("^" + board.firmwareFileName.replace(/\.uf2$/, '(.*)\\.uf2') + "$", 'i');
 						if (binRegEx.test(this.selection[0].name) || uf2RegEx.test(this.selection[0].name)) {
 							module = 0;
 							boardIndex = board.canAddress || 0;

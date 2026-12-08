@@ -3,7 +3,7 @@ const CustomImportsPlugin = require("./webpack/lib/custom-imports-plugin.js");
 const CompressionPlugin = require("compression-webpack-plugin");
 const fs = require("fs"), path = require("path");
 const { EnvironmentPlugin } = require("webpack");
-const EventHooksPlugin = require("event-hooks-webpack-plugin");
+const EventHooksPlugin = require("event-hooks-webpack-plugin").default;
 const ZipPlugin = require("zip-webpack-plugin");
 
 module.exports = {
