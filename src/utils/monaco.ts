@@ -6,7 +6,10 @@
 import type * as Monaco from "monaco-editor-core";
 import { watch } from "vue";
 
+import { isPluginLoaded } from "@/plugins";
+import router from "@/router";
 import { getObjectModelDescription } from "@/utils/objectModelDoc";
+import Path from "@/utils/path";
 
 import type { useMachineStore } from "@/stores/machine";
 
@@ -26,6 +29,11 @@ export function ensureMonaco(machineStore?: ReturnType<typeof useMachineStore>):
 				import("@duet3d/monacotokens"),
 			]);
 			tokens.registerDuetLanguages(monaco);
+			tokens.registerDuetLinkHandler(monaco, {
+				openFile: (filename) => { void router.push(Path.editRoute(filename)); },
+				openObjectModelPath: (path) => { void router.push({ path: "/Plugins/ObjectModel", query: { path } }); },
+				canOpenObjectModelPath: () => isPluginLoaded("ObjectModelBrowser")
+			});
 			return monaco as unknown as typeof Monaco;
 		})();
 

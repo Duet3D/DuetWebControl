@@ -37,7 +37,7 @@ input[readonly] {
 						  :placeholder="$t('plugins.objectModelBrowser.search')" clearable
 						  density="compact" variant="outlined" hide-details class="mb-3" />
 
-			<v-treeview v-model:activated="active" :items="modelTree" :search="search"
+			<v-treeview v-model:activated="active" v-model:opened="opened" :items="modelTree" :search="search"
 						:custom-filter="filterItem" :load-children="loadChildren"
 						item-title="label" item-value="id" item-children="children"
 						activatable open-on-click density="compact" return-object>
@@ -119,6 +119,7 @@ input[readonly] {
 <script setup lang="ts">
 import { isDriverId } from "@duet3d/objectmodel";
 import deprecations from "@duet3d/objectmodel/deprecations.json";
+import type { ComponentPublicInstance } from "vue";
 import { useDisplay } from "vuetify";
 
 import i18n from "@/i18n";
@@ -146,6 +147,7 @@ const display = useDisplay();
 const mdAndUp = display.mdAndUp;
 
 const active = ref<Array<ModelTreeItem>>([]);
+const opened = ref<Array<ModelTreeItem>>([]);
 const search = ref("");
 const modelTree = ref<Array<ModelTreeItem>>([]);
 
@@ -447,6 +449,53 @@ watch(
 	},
 	{ immediate: true }
 );
+
+// #region Deep links
+
+// `?path=move.axes[0].letter` expands the tree down to that node and selects it. A path that does
+// not resolve completely selects its deepest existing node instead
+const route = useRoute();
+const router = useRouter();
+const leftContainer = useTemplateRef<ComponentPublicInstance>("leftContainer");
+
+async function revealPath(path: string): Promise<void> {
+	search.value = "";
+	const toOpen: Array<ModelTreeItem> = [];
+	let items = modelTree.value;
+	let target: ModelTreeItem | undefined;
+	for (const name of path.match(/[^.[\]]+/g) ?? []) {
+		const item = items.find((candidate) => candidate.path[candidate.path.length - 1].name === name);
+		if (!item) {
+			break;
+		}
+		if (target) {
+			toOpen.push(target);
+		}
+		target = item;
+		if (item.children?.length === 0) {
+			await loadChildren(item);
+		}
+		items = item.children ?? [];
+	}
+	if (!target) {
+		return;
+	}
+
+	opened.value = [...opened.value, ...toOpen];
+	active.value = [target];
+	await nextTick();
+	leftContainer.value?.$el.querySelector(".v-list-item--active")?.scrollIntoView({ block: "center" });
+}
+
+// The query is dropped once handled so that following the same link again reveals the node again
+watch(() => route.query.path, (path) => {
+	if (typeof path === "string" && route.path === "/Plugins/ObjectModel") {
+		void revealPath(path);
+		void router.replace({ query: {} });
+	}
+}, { immediate: true });
+
+// #endregion
 
 // Fields flagged as verbose are only kept up to date while something shows them, and this page is
 // the only thing that does. Both lifecycle pairs are wired up so it keeps working if the route is

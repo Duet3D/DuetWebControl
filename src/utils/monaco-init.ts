@@ -15,6 +15,7 @@ import "monaco-editor-core/esm/vs/editor/contrib/dnd/browser/dnd.js";
 import "monaco-editor-core/esm/vs/editor/contrib/find/browser/findController.js";
 import "monaco-editor-core/esm/vs/editor/contrib/folding/browser/folding.js";
 import "monaco-editor-core/esm/vs/editor/contrib/fontZoom/browser/fontZoom.js";
+import "monaco-editor-core/esm/vs/editor/contrib/gotoSymbol/browser/link/goToDefinitionAtPosition.js";
 import "monaco-editor-core/esm/vs/editor/contrib/hover/browser/hoverContribution.js";
 import "monaco-editor-core/esm/vs/editor/contrib/inPlaceReplace/browser/inPlaceReplace.js";
 import "monaco-editor-core/esm/vs/editor/contrib/indentation/browser/indentation.js";
@@ -36,6 +37,9 @@ import "monaco-editor-core/esm/vs/editor/standalone/browser/quickAccess/standalo
 import "monaco-editor-core/esm/vs/editor/standalone/browser/quickAccess/standaloneGotoLineQuickAccess.js";
 // "Developer: Inspect Tokens" action (handy when tuning the Monarch tokenizer colours)
 import "monaco-editor-core/esm/vs/editor/standalone/browser/inspectTokens/inspectTokens.js";
+
+// Document links are underlined only while Ctrl is held, G-code files carry too many of them
+import "@/styles/monaco.css";
 
 // Minimal JSON tokenizer - monaco-editor 0.55 no longer ships a basic-languages entry for JSON,
 // and the full language service eagerly pulls in every editor contrib (codeAction, inlayHints,
