@@ -95,7 +95,8 @@ export function sbomCollector(): Plugin {
 						}
 					}
 					chunks.set(fileName, bundled);
-				} else if (fileName === RAW_BOM) {
+				} else if (fileName.replaceAll("\\", "/") === RAW_BOM) {
+					// rollup-plugin-sbom names it with path.join, so it is sbom\bom.json on Windows
 					// The final SBOM is written next to the zips, never into them
 					rawBom = JSON.parse(output.source.toString());
 					delete bundle[fileName];
