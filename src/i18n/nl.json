@@ -280,6 +280,7 @@
 			"updating": "Bijwerken",
 			"off": "Uit",
 			"halted": "Gestopt",
+			"held": "Voedingsstop",
 			"pausing": "Pauzeren",
 			"paused": "Gepauzeerd",
 			"resuming": "Hervatten",
@@ -296,6 +297,7 @@
 		"sdCard": "SD-kaart {0}",
 		"mounted": "gekoppeld",
 		"notMounted": "niet gekoppeld",
+		"unmount": "Ontkoppelen",
 		"extracting": "Uitpakken",
 		"uploading": "Uploaden",
 		"active": "Actief",
@@ -361,6 +363,10 @@
 		"mount": {
 			"successTitle": "SD-kaart gekoppeld",
 			"errorTitle": "Kon de SD-kaart niet koppelen"
+		},
+		"unmount": {
+			"successTitle": "Volume ontkoppeld",
+			"errorTitle": "Kon het volume niet ontkoppelen"
 		},
 		"pluginLoad": {
 			"title": "Plug-ins laden...",
@@ -499,6 +505,16 @@
 			"caption": "Noodstop",
 			"title": "Een onmiddellijke softwarereset afdwingen (M112+M999)"
 		},
+		"feedHold": {
+			"caption": "Voedingsstop",
+			"title": "Alle beweging zo snel mogelijk stoppen en de positie vasthouden (M25.1)",
+			"release": "Hervatten",
+			"releaseTitle": "De voedingsstop opheffen en verdergaan (M24)"
+		},
+		"feedHoldStop": {
+			"caption": "Stop",
+			"title": "Alle beweging zo snel mogelijk stoppen en de taak en alle macro's afbreken (M25.1 S1)"
+		},
 		"refresh": {
 			"caption": "Vernieuwen"
 		},
@@ -579,6 +595,7 @@
 			"caption": "Macro's",
 			"noMacros": "Geen macro's",
 			"directoryNotFound": "Map niet gevonden",
+			"driveUnmounted": "Volume is niet gekoppeld",
 			"loadFailed": "Kon de map niet laden",
 			"run": "Macro uitvoeren",
 			"openInExplorer": "Openen in Verkenner",
@@ -622,6 +639,7 @@
 			"downloadZIP": "Downloaden als ZIP",
 			"loading": "Bestanden laden...",
 			"directoryNotFound": "Map niet gevonden",
+			"driveUnmounted": "Volume is niet gekoppeld",
 			"loadFailed": "Kon de map niet laden",
 			"viewMode": "Weergavemodus",
 			"viewModeAuto": "Automatisch (tegels op kleine schermen)",
@@ -716,7 +734,18 @@
 			"repeatPrint": "Opnieuw printen",
 			"repeatSimulation": "Opnieuw simuleren",
 			"printNow": "Nu printen",
-			"startJob": "Taak starten"
+			"startJob": "Taak starten",
+			"feedHold": "Voedingsstop",
+			"abortMotion": "Afbreken",
+			"settings": {
+				"feedHoldButton": "Knop voor voedingsstop",
+				"feedHoldButtonHint": "Een knop voor voedingsstop tonen onder de pauzeknop. Een voedingsstop stopt alle beweging zo snel als de machine toelaat en Hervatten gaat vanaf hetzelfde punt verder",
+				"feedHoldButtonOptions": {
+					"cncOnly": "Alleen in CNC-modus",
+					"always": "Altijd",
+					"never": "Nooit"
+				}
+			}
 		},
 		"jobInfo": {
 			"caption": "Taakinformatie",
@@ -933,6 +962,8 @@
 				"showHomeAllButtonHint": "De knop tonen die alle assen in een keer homet",
 				"showAxisHomeButtons": "Homeknoppen per as tonen",
 				"showAxisHomeButtonsHint": "Voor elke as een eigen homeknop tonen",
+				"showFeedHoldControls": "Bediening voor voedingsstop tonen",
+				"showFeedHoldControlsHint": "Een knop voor voedingsstop tonen in de paneeltitel, actief zolang de machine bezig is of beweegt, en knoppen om te hervatten en af te breken zolang de voedingsstop actief is",
 				"compensationItems": "Items in het compensatiemenu",
 				"compensationItemsHint": "Kies welke items in het compensatiemenu verschijnen",
 				"moveFeedrate": "Jogsnelheid",
@@ -1123,7 +1154,16 @@
 			"largeButtonsSmOnly": "alleen sm",
 			"largeButtonsSmOnlyHint": "Werkt alleen op kleine (sm) aanraakschermen; grotere schermen gebruiken altijd de standaardgrootte.",
 			"showEmergencyStop": "Noodstopknop tonen",
-			"showEmergencyStopHint": "De noodstopknop tonen in de appbalk, in de schermvullende G-codeweergave en op blijvende berichtvensters"
+			"showEmergencyStopHint": "De noodstopknop tonen in de appbalk, in de schermvullende G-codeweergave en op blijvende berichtvensters",
+			"showFeedHold": "Knop voor voedingsstop in de appbalk",
+			"showFeedHoldHint": "Een knop voor voedingsstop tonen naast de noodstopknop. Een voedingsstop stopt alle beweging zo snel als de machine toelaat en dezelfde knop gaat vanaf dat punt verder",
+			"showFeedHoldOptions": {
+				"cncOnly": "Alleen in CNC-modus",
+				"always": "Altijd",
+				"never": "Nooit"
+			},
+			"showFeedHoldStop": "Stopknop in de appbalk",
+			"showFeedHoldStopHint": "Een stopknop tonen naast de knop voor voedingsstop. Deze stopt alle beweging zo snel als de machine toelaat en breekt daarna de taak en alle lopende macro's af"
 		},
 		"webcam": {
 			"caption": "Webcam",

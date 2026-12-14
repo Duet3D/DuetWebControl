@@ -65,15 +65,24 @@ export function useFileBrowser(options: FileBrowserOptions) {
 
 	const volumes = computed<Array<Volume>>(() => machineStore.model.volumes);
 
-	// Target of a load requested while another one was running, loaded once that finishes
-	let pendingTarget: string | null = null;
+	// Loads requested while another one was running, run once that finishes. A refresh resolves the
+	// directory only then, a navigation started meanwhile would be undone by the old one otherwise
+	let pendingTarget: string | null = null, pendingRefresh = false;
+	// Covers the running load and everything queued behind it, so callers of a queued request can await it
+	let inflight: Promise<void> = Promise.resolve();
+	// Bumped on disconnect. A load from an older connection may settle late or never and must not touch the state
+	let generation = 0;
 
-	async function loadDirectory(target: string) {
+	function loadDirectory(target: string): Promise<void> {
 		if (loading.value) {
 			pendingTarget = target;
-			return;
+		} else {
+			inflight = runLoad(target);
 		}
+		return inflight;
+	}
 
+	async function runLoad(target: string) {
 		// DSF drops unmounted drives from the list instead of flagging them
 		const volume = Path.getVolume(target);
 		if (volumes.value.length > 0 && (volume >= volumes.value.length || !volumes.value[volume].mounted)) {
@@ -84,8 +93,12 @@ export function useFileBrowser(options: FileBrowserOptions) {
 		}
 
 		loading.value = true;
+		const gen = generation;
 		try {
 			const files = (await machineStore.getFileList(target)) as Array<FileBrowserItem>;
+			if (gen !== generation) {
+				return;
+			}
 			// Stable order: directories first, then case-insensitive name within each group
 			files.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
 			files.sort((a, b) => (a.isDirectory === b.isDirectory) ? 0 : (a.isDirectory ? -1 : 1));
@@ -99,6 +112,9 @@ export function useFileBrowser(options: FileBrowserOptions) {
 			errorReason.value = null;
 			options.decorate?.(filelist.value, target);
 		} catch (e) {
+			if (gen !== generation) {
+				return;
+			}
 			if (e instanceof DirectoryNotFoundError || e instanceof DriveUnmountedError) {
 				// Surface a missing directory inline instead of as a transient error toast - the
 				// alert in the file list already conveys it more clearly than a snackbar that
@@ -106,25 +122,37 @@ export function useFileBrowser(options: FileBrowserOptions) {
 				directory.value = target;
 				filelist.value = [];
 				errorReason.value = (e instanceof DriveUnmountedError) ? "unmounted" : "missing";
-			} else if (!(e instanceof DisconnectedError)) {
+			} else if (!(e instanceof DisconnectedError) && machineStore.isConnected) {
 				console.warn(e);
 				uiStore.notifyError(e, i18n.global.t("error.filelistRequestFailed"));
 				errorReason.value = "error";
 			}
 		} finally {
-			// finally so the early-return `if (loading.value) return;` at the top can't leave the
-			// browser stuck after a disconnect mid-fetch - the connection-drop watcher below also
-			// resets it defensively, but a try/finally keeps the normal path single-source-of-truth
-			loading.value = false;
-			if (pendingTarget !== null) {
-				const next = pendingTarget;
-				pendingTarget = null;
-				loadDirectory(next);
+			// finally so a failed fetch can't leave `loading` set and queue every later request forever -
+			// the connection-drop watcher below also resets it for fetches that never settle
+			if (gen === generation) {
+				loading.value = false;
+				if (!machineStore.isConnected) {
+					pendingTarget = null;
+					pendingRefresh = false;
+				} else if (pendingTarget !== null) {
+					const next = pendingTarget;
+					pendingTarget = null;
+					pendingRefresh = false;
+					await runLoad(next);
+				} else if (pendingRefresh) {
+					pendingRefresh = false;
+					await runLoad(directory.value);
+				}
 			}
 		}
 	}
 
-	function refresh() {
+	function refresh(): Promise<void> {
+		if (loading.value) {
+			pendingRefresh = true;
+			return inflight;
+		}
 		return loadDirectory(directory.value);
 	}
 
@@ -182,6 +210,8 @@ export function useFileBrowser(options: FileBrowserOptions) {
 			// instead of being short-circuited by the "already loading" guard
 			loading.value = false;
 			pendingTarget = null;
+			pendingRefresh = false;
+			generation++;
 		}
 	});
 

@@ -595,6 +595,7 @@
 			"caption": "Macros",
 			"noMacros": "No Macros",
 			"directoryNotFound": "Directory not found",
+			"driveUnmounted": "Drive is not mounted",
 			"loadFailed": "Failed to load directory",
 			"run": "Run Macro",
 			"openInExplorer": "Open in Explorer",
