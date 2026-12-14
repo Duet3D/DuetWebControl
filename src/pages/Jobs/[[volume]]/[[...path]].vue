@@ -33,19 +33,8 @@
 					 :root-label="$t('list.jobs.root')" no-items-text="list.jobs.noJobs" no-new-file
 					 @file-click="confirmStartJob"
 					 @file-edit="openInEditor" @file-simulate="simulateJob">
-			<template v-if="volumeOptions.length > 1" #actions>
-				<v-menu>
-					<template #activator="{ props: activatorProps }">
-						<v-btn v-bind="activatorProps" variant="text" icon :title="$t('list.jobs.volume')">
-							<v-icon>mdi-sd</v-icon>
-						</v-btn>
-					</template>
-					<v-list density="compact">
-						<v-list-item v-for="opt in volumeOptions" :key="opt.value"
-									 :active="selectedVolume === opt.value" :title="opt.label"
-									 @click="selectVolume(opt.value)" />
-					</v-list>
-				</v-menu>
+			<template v-if="machineStore.model.volumes.length > 1 || selectedVolume !== defaultVolumeIndex()" #actions>
+				<VolumeButton :model-value="selectedVolume" :title="$t('list.jobs.volume')" @update:model-value="selectVolume" />
 			</template>
 		</JobFileList>
 	</div>
@@ -202,20 +191,6 @@ function selectVolume(volume: number) {
 	currentDirectory.value = gcodesRootForVolume(volume);
 }
 // #endregion
-
-const volumeOptions = computed<Array<{ value: number; label: string }>>(() => {
-	const volumes = machineStore.model.volumes ?? [];
-	if (volumes.length === 0) {
-		return [{ value: 0, label: "0:/" }];
-	}
-	return volumes
-		.map((vol, idx) => ({ vol, idx }))
-		.filter(({ vol }) => vol?.mounted)
-		.map(({ vol, idx }) => ({
-			value: idx,
-			label: vol?.name || `${idx}:/`,
-		}));
-});
 
 const gcodesDirectory = computed(() => gcodesRootForVolume(selectedVolume.value));
 

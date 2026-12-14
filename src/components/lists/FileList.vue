@@ -274,8 +274,8 @@
 			<v-pull-to-refresh :disabled="!mobile" @load="onPullRefresh">
 			<div v-if="effectiveViewMode === 'tiles'" class="tile-grid pa-2">
 				<v-alert v-if="sortedFileList.length === 0 && !browser.loading.value"
-						 type="info" variant="tonal" density="compact" class="tile-grid-empty">
-					{{ $t(noItemsText) }}
+						 :type="emptyAlertType" variant="tonal" density="compact" class="tile-grid-empty">
+					{{ $t(emptyAlertText) }}
 				</v-alert>
 				<v-card v-for="item in sortedFileList" :key="item.name"
 						class="tile-card d-flex flex-column" variant="flat" rounded="lg"
@@ -902,10 +902,11 @@ const parentDirectory = computed(() => {
 // Pick the no-data alert variant + text based on the last load result - "the directory just
 // happens to be empty" reads very differently from "the directory doesn't exist on the SD card"
 // and from "the connector returned an error we don't know how to render specifically"
-const emptyAlertType = computed(() => browser.errorReason.value === "missing" ? "warning" : (browser.errorReason.value === "error" ? "error" : "info"));
+const emptyAlertType = computed(() => (browser.errorReason.value === "missing" || browser.errorReason.value === "unmounted") ? "warning" : (browser.errorReason.value === "error" ? "error" : "info"));
 const emptyAlertText = computed(() => {
 	switch (browser.errorReason.value) {
 		case "missing": return "list.fileList.directoryNotFound";
+		case "unmounted": return "list.fileList.driveUnmounted";
 		case "error": return "list.fileList.loadFailed";
 		default: return props.noItemsText;
 	}

@@ -296,6 +296,7 @@
 		"sdCard": "SD-Karte {0}",
 		"mounted": "eingebunden",
 		"notMounted": "nicht eingebunden",
+		"unmount": "Aushängen",
 		"extracting": "Extrahiere",
 		"uploading": "Lade hoch",
 		"active": "Aktiv",
@@ -357,6 +358,10 @@
 		"mount": {
 			"successTitle": "SD-Karte eingebunden",
 			"errorTitle": "Konnte SD-Karte nicht einbinden"
+		},
+		"unmount": {
+			"successTitle": "Laufwerk ausgehängt",
+			"errorTitle": "Konnte Laufwerk nicht aushängen"
 		},
 		"newFile": {
 			"errorTitle": "Konnte Datei nicht erstellen"
@@ -623,6 +628,7 @@
 			"downloadZIP": "Als ZIP herunterladen",
 			"loading": "Dateien werden geladen...",
 			"directoryNotFound": "Verzeichnis nicht gefunden",
+			"driveUnmounted": "Laufwerk ist nicht eingebunden",
 			"loadFailed": "Verzeichnis konnte nicht geladen werden",
 			"viewMode": "Ansicht",
 			"viewModeAuto": "Automatisch (Kacheln auf kleinen Bildschirmen)",

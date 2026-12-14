@@ -91,6 +91,7 @@ declare module 'vue' {
     ToolsPanel: typeof import('./components/panels/ToolsPanel/ToolsPanel.vue')['default']
     UploadBackdrop: typeof import('./components/misc/UploadBackdrop.vue')['default']
     UploadButton: typeof import('./components/buttons/UploadButton.vue')['default']
+    VolumeButton: typeof import('./components/buttons/VolumeButton.vue')['default']
     WebcamPanel: typeof import('./components/panels/WebcamPanel.vue')['default']
     WebcamView: typeof import('./components/panels/WebcamView.vue')['default']
   }

@@ -297,6 +297,7 @@
 		"sdCard": "SD Card {0}",
 		"mounted": "mounted",
 		"notMounted": "not mounted",
+		"unmount": "Unmount",
 		"extracting": "Extracting",
 		"uploading": "Uploading",
 		"active": "Active",
@@ -362,6 +363,10 @@
 		"mount": {
 			"successTitle": "SD card mounted",
 			"errorTitle": "Failed to mount SD card"
+		},
+		"unmount": {
+			"successTitle": "Drive unmounted",
+			"errorTitle": "Failed to unmount drive"
 		},
 		"pluginLoad": {
 			"title": "Loading plugins...",
@@ -633,6 +638,7 @@
 			"downloadZIP": "Download as ZIP",
 			"loading": "Loading files...",
 			"directoryNotFound": "Directory not found",
+			"driveUnmounted": "Drive is not mounted",
 			"loadFailed": "Failed to load directory",
 			"viewMode": "View mode",
 			"viewModeAuto": "Auto (tiles on small screens)",

@@ -113,21 +113,8 @@
 								<v-icon>mdi-plus</v-icon>
 							</v-btn>
 						</template>
-						<template v-if="availableVolumes.length > 1" #upload-prepend>
-							<v-menu>
-								<template #activator="{ props: activatorProps }">
-									<v-btn v-bind="activatorProps" variant="text" icon
-										   :title="$t('list.explorer.volume')">
-										<v-icon>mdi-sd</v-icon>
-									</v-btn>
-								</template>
-								<v-list density="compact">
-									<v-list-item v-for="vol in availableVolumes" :key="vol"
-												 :active="Path.getVolume(tab.directory ?? '') === vol"
-												 :title="volumeCaption(vol)"
-												 @click="tab.directory = Path.volumeRoot(vol)" />
-								</v-list>
-							</v-menu>
+						<template v-if="machineStore.model.volumes.length > 1 || Path.getVolume(tab.directory ?? '') !== 0" #upload-prepend>
+							<VolumeButton :model-value="Path.getVolume(tab.directory ?? '')" :title="$t('list.explorer.volume')" @update:model-value="tab.directory = Path.volumeRoot($event)" />
 						</template>
 					</FileList>
 				</v-window-item>
