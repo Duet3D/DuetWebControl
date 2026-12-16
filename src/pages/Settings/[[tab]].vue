@@ -748,7 +748,7 @@
 						</tbody>
 					</v-table>
 
-					<v-dialog v-model="canAddressDialog.shown" width="480" persistent no-click-animation>
+					<v-dialog v-model="canAddressDialog.shown" width="480" persistent no-click-animation @keydown.escape="canAddressDialog.shown = false">
 						<v-form @submit.prevent="applyCanAddress">
 							<v-card>
 								<v-card-title>{{ $t("settings.infrastructure.changeCanAddress") }}</v-card-title>

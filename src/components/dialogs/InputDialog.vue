@@ -1,5 +1,5 @@
 <template>
-	<v-dialog v-model="shown" persistent no-click-animation width="360">
+	<v-dialog v-model="shown" persistent no-click-animation width="360" @keydown.escape="cancel">
 		<v-card>
 			<v-form ref="form" @submit.prevent="submit">
 				<v-card-title>
@@ -8,7 +8,7 @@
 
 				<v-card-text>
 					{{ prompt }}
-					<v-text-field v-model="input" :rules="inputRules" autofocus required />
+					<v-text-field v-model="input" :rules="inputRules" autofocus required @focus.once="onFirstFocus" />
 				</v-card-text>
 
 				<v-card-actions>
@@ -38,6 +38,7 @@ const props = defineProps<{
 	// Numeric input: min/max bound the value. String input: they bound the length
 	min?: number;
 	max?: number;
+	selectBasename?: boolean;
 }>();
 
 const shown = defineModel<boolean>("shown", { required: true });
@@ -84,6 +85,14 @@ async function submit() {
 	if (valid) {
 		shown.value = false;
 		emit("confirmed", props.isNumericValue ? parseFloat(input.value) : input.value);
+	}
+}
+
+function onFirstFocus(e: FocusEvent) {
+	if (props.selectBasename) {
+		const field = e.target as HTMLInputElement;
+		const extensionStart = field.value.lastIndexOf(".");
+		field.setSelectionRange(0, (extensionStart > 0) ? extensionStart : field.value.length);
 	}
 }
 

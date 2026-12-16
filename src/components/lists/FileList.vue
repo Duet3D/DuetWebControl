@@ -1020,7 +1020,7 @@ async function startRename() {
 		return;
 	}
 	const oldName = selection.value[0];
-	const name = (await getStringInput(i18n.global.t("dialog.rename.title", [oldName]), i18n.global.t("dialog.rename.prompt"), oldName))?.trim();
+	const name = (await getStringInput(i18n.global.t("dialog.rename.title", [oldName]), i18n.global.t("dialog.rename.prompt"), oldName, undefined, undefined, true))?.trim();
 	if (!name || name === oldName) {
 		return;
 	}

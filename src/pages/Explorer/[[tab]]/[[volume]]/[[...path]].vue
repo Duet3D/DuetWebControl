@@ -145,7 +145,7 @@
 			</template>
 		</ConfirmDialog>
 
-		<v-dialog v-model="discardDialog.shown" width="480" persistent no-click-animation>
+		<v-dialog v-model="discardDialog.shown" width="480" persistent no-click-animation @keydown.escape="cancelClose">
 			<v-form @submit.prevent="saveAndClose">
 				<v-card>
 					<v-card-title>

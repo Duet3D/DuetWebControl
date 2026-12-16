@@ -34,7 +34,7 @@
 </style>
 
 <template>
-	<v-dialog v-model="shown" max-width="800" persistent no-click-animation scrollable>
+	<v-dialog v-model="shown" max-width="800" persistent no-click-animation scrollable @keydown.escape="transfersFinished && close()">
 		<v-card>
 			<v-card-title>{{ title }}</v-card-title>
 

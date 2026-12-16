@@ -9,7 +9,8 @@ export interface InputRequest {
 	// For numeric input these bound the value; for string input they bound the length
 	min?: number;
 	max?: number;
-	resolve: (value: string | number | null) => void;
+	selectBasename?: boolean;
+	resolve:(value: string | number | null) => void;
 }
 
 let counter = 0;
@@ -23,10 +24,11 @@ const queue = reactive<Array<InputRequest>>([]);
  * @param preset Optional value the field starts with
  * @param minLength Optional minimum number of characters the input must have
  * @param maxLength Optional maximum number of characters the input may have
+ * @param selectBasename Select the preset up to its extension when the field gets focus
  */
-export function getStringInput(title: string, prompt: string, preset?: string, minLength?: number, maxLength?: number): Promise<string | null> {
+export function getStringInput(title: string, prompt: string, preset?: string, minLength?: number, maxLength?: number, selectBasename = false): Promise<string | null> {
 	return new Promise<string | null>((resolve) => {
-		queue.push({ id: ++counter, title, prompt, preset, isNumeric: false, min: minLength, max: maxLength, resolve: (value) => resolve(value as string | null) });
+		queue.push({ id: ++counter, title, prompt, preset, isNumeric: false, min: minLength, max: maxLength, selectBasename, resolve: (value) => resolve(value as string | null) });
 	});
 }
 

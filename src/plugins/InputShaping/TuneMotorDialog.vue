@@ -1,5 +1,5 @@
 <template>
-	<v-dialog v-model="dialogShown" max-width="720px" no-click-animation persistent>
+	<v-dialog v-model="dialogShown" max-width="720px" no-click-animation persistent @keydown.escape="!finished && cancel()">
 		<v-card>
 			<v-card-title>
 				<v-icon class="mr-2">mdi-tune</v-icon>

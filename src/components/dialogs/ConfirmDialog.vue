@@ -1,5 +1,5 @@
 <template>
-	<v-dialog v-model="shown" width="480" persistent no-click-animation>
+	<v-dialog v-model="shown" width="480" persistent no-click-animation @keydown.escape="cancel">
 		<v-form @submit.prevent="confirm">
 			<v-card>
 				<v-card-title>

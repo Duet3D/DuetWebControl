@@ -7,7 +7,7 @@
 </style>
 
 <template>
-	<v-dialog v-model="shown" :no-click-animation="isPersistent" :persistent="isPersistent">
+	<v-dialog v-model="shown" :no-click-animation="isPersistent" :persistent="isPersistent" @keydown.escape="messageBox.cancelButton && cancel()">
 		<v-card :title="messageBox.title" class="text-center">
 			<v-card-text>
 				<!-- Main message -->

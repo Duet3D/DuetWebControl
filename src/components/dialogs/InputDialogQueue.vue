@@ -2,6 +2,7 @@
 	<InputDialog v-model:shown="shown" :key="current?.id ?? 0" :title="current?.title ?? ''"
 				 :prompt="current?.prompt ?? ''" :preset="current?.preset"
 				 :is-numeric-value="current?.isNumeric ?? false" :min="current?.min" :max="current?.max"
+				 :select-basename="current?.selectBasename ?? false"
 				 @confirmed="settle" @cancelled="settle(null)" />
 </template>
 
