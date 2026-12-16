@@ -29,7 +29,7 @@
 
 		<!-- Which heater / extra-sensor series the chart draws -->
 		<template #settings-0>
-			<template v-if="settingsStore.webcam.enabled">
+			<template v-if="webcamAvailable">
 				<v-switch v-model="settings.showWebcam" color="primary"
 						  :label="$t('chart.temperature.settings.showWebcam')"
 						  v-hint="$t('chart.temperature.settings.showWebcamHint')"
@@ -81,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import { useTheme } from "vuetify";
+import { useDisplay, useTheme } from "vuetify";
 
 import { Chart, Filler, Legend, LineController, LineElement, LinearScale, PointElement, TimeScale, Tooltip } from "chart.js";
 import "chartjs-adapter-date-fns";
@@ -104,6 +104,7 @@ const defaultMaxTemperature = 300;
 const machineStore = useMachineStore();
 const settingsStore = useSettingsStore();
 const theme = useTheme();
+const { mdAndUp } = useDisplay();
 
 // Background sampler keeps filling the rolling buffer regardless of whether any chart instance
 // is mounted; the call is idempotent so multiple chart mounts are fine
@@ -168,8 +169,9 @@ function updateChart() {
 }
 
 // The Webcam tab requires a configured webcam, same condition as the Webcam menu item, and may
-// be turned off per panel instance
-const webcamVisible = computed(() => settingsStore.webcam.enabled && settings.value.showWebcam);
+// be turned off per panel instance. Below md the hub already offers the Webcam page as a tile
+const webcamAvailable = computed(() => settingsStore.webcam.enabled && mdAndUp.value);
+const webcamVisible = computed(() => webcamAvailable.value && settings.value.showWebcam);
 
 // Temperatures is always present; Webcam is appended as a second tab
 const titles = computed(() => {

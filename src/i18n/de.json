@@ -426,7 +426,6 @@
 	},
 	"layout": {
 		"backToHub": "Zur Startseite",
-		"listDevices": "Zurück zur Geräteliste",
 		"statusPanel": "Status",
 		"showStatusPanel": "Statusbereich anzeigen",
 		"hideStatusPanel": "Statusbereich ausblenden",
@@ -1374,6 +1373,9 @@
 		},
 		"plugins": {
 			"caption": "Plugins"
+		},
+		"app": {
+			"caption": "Zurück zur App"
 		}
 	},
 	"plugins": {

@@ -12,6 +12,7 @@ import { routes, handleHotUpdate } from "vue-router/auto-routes";
 import { useCacheStore } from "@/stores/cache";
 import { AutoScrollMode, useSettingsStore } from "@/stores/settings";
 import { useUiStore } from "@/stores/ui";
+import { canListDevices, listDevices } from "@/utils/nativeApp";
 import vuetify from "@/vue-plugins/vuetify";
 
 const compiledRoutes = setupLayouts([...routes] as RouteRecordRaw[]);
@@ -46,6 +47,21 @@ compiledRoutes.push({
 		return { path: "/" };
 	},
 });
+
+// Exit back to the FindMyDuet app's device list. A route rather than a button so the menu store
+// picks it up as a drawer entry and a hub tile; the guard cancels the navigation because the app
+// closes the web interface. Android's Back key walks the browser history and never leaves the board
+if (canListDevices) {
+	compiledRoutes.push({
+		path: "/BackToApp",
+		component: { render: () => null },
+		meta: { menu: { category: "app", icon: "mdi-devices", caption: "menu.app.caption" } },
+		beforeEnter: () => {
+			listDevices();
+			return false;
+		}
+	});
+}
 
 // Set by the beforeEach guard from the scroll position of the page being left, consumed by
 // scrollBehavior - true when that page was scrolled to (or past) its bottom edge

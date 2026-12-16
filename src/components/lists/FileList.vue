@@ -87,6 +87,12 @@
 	gap: 8px;
 }
 
+@media (max-width: 599.98px) {
+	.tile-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
 /* Vuetify sm breakpoint (600-959 px) - force exactly four tile columns so the Jobs page
    shows a consistent 4-up grid on tablets instead of auto-fill snapping to 2 or 3 depending
    on the exact width */

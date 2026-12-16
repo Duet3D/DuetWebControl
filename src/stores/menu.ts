@@ -179,7 +179,8 @@ const DefaultCategories: Array<MenuCategoryDef> = [
 	{ key: "job",         icon: "mdi-printer",  captionKey: "menu.job.caption",         order: 20, color: "green"  },
 	{ key: "files",       icon: "mdi-sd",       captionKey: "menu.files.caption",       order: 30, color: "amber"  },
 	{ key: "preferences", icon: "mdi-wrench",   captionKey: "menu.preferences.caption", order: 40, color: "indigo" },
-	{ key: "plugins",     icon: "mdi-puzzle",   captionKey: "menu.plugins.caption",     order: 50, color: "purple" }
+	{ key: "plugins",     icon: "mdi-puzzle",   captionKey: "menu.plugins.caption",     order: 50, color: "purple" },
+	{ key: "app",         icon: "mdi-devices",  captionKey: "menu.app.caption",         order: 60, color: "blue-grey" }
 ];
 
 export const useMenuStore = defineStore("menu", {
@@ -283,7 +284,7 @@ export const useMenuStore = defineStore("menu", {
 		 * user might still want to hide the entry on a tablet that flips between widths
 		 */
 		hideableItems(): Array<MenuItem> {
-			const protectedPaths = new Set(["/", "/Dashboard", "/Job/Status", "/Settings"]);
+			const protectedPaths = new Set(["/", "/Dashboard", "/Job/Status", "/Settings", "/BackToApp"]);
 			const configGatedConditions = new Set(["webcamEnabled"]);
 			const seen = new Set<string>();
 			const merged: Array<MenuItem> = [];

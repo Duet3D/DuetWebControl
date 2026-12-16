@@ -425,7 +425,6 @@
 	},
 	"layout": {
 		"backToHub": "Terug naar start",
-		"listDevices": "Terug naar apparatenlijst",
 		"statusPanel": "Status",
 		"showStatusPanel": "Statuspaneel tonen",
 		"hideStatusPanel": "Statuspaneel verbergen",
@@ -1373,6 +1372,9 @@
 		},
 		"plugins": {
 			"caption": "Plug-ins"
+		},
+		"app": {
+			"caption": "Terug naar app"
 		}
 	},
 	"plugins": {

@@ -425,7 +425,6 @@
 	},
 	"layout": {
 		"backToHub": "Back to home",
-		"listDevices": "Back to device list",
 		"statusPanel": "Status",
 		"showStatusPanel": "Show status panel",
 		"hideStatusPanel": "Hide status panel",
@@ -1373,6 +1372,9 @@
 		},
 		"plugins": {
 			"caption": "Plugins"
+		},
+		"app": {
+			"caption": "Back to app"
 		}
 	},
 	"plugins": {

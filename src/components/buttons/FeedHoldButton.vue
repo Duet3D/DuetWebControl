@@ -1,7 +1,7 @@
 <!-- NOT scoped: the rendered v-btn lives inside CodeButton's scope so this component's
      data-v hash never makes it onto the element -->
 <style>
-@media (max-width: 599.98px) {
+@media (max-width: 959.98px) {
 	.feed-hold-button.v-btn {
 		min-width: 48px;
 		width: 48px;
@@ -16,8 +16,8 @@
 				:size="large ? 'large' : undefined"
 				:disabled="!canFeedHold" :title="isHeld ? $t('button.feedHold.releaseTitle') : $t('button.feedHold.title')"
 				class="feed-hold-button">
-		<v-icon class="me-0 me-sm-1">{{ isHeld ? "mdi-play" : "mdi-hand-back-left" }}</v-icon>
-		<span class="d-none d-sm-inline">{{ isHeld ? $t("button.feedHold.release") : $t("button.feedHold.caption") }}</span>
+		<v-icon class="me-0 me-md-1">{{ isHeld ? "mdi-play" : "mdi-hand-back-left" }}</v-icon>
+		<span class="d-none d-md-inline">{{ isHeld ? $t("button.feedHold.release") : $t("button.feedHold.caption") }}</span>
 	</CodeButton>
 </template>
 

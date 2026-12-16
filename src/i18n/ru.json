@@ -425,7 +425,6 @@
 	},
 	"layout": {
 		"backToHub": "На главную",
-		"listDevices": "К списку устройств",
 		"statusPanel": "Состояние",
 		"showStatusPanel": "Показать панель состояния",
 		"hideStatusPanel": "Скрыть панель состояния",
@@ -1373,6 +1372,9 @@
 		},
 		"plugins": {
 			"caption": "Плагины"
+		},
+		"app": {
+			"caption": "Назад в приложение"
 		}
 	},
 	"plugins": {
