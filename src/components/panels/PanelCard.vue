@@ -42,7 +42,7 @@
 							<template #default="{ isHovering, props: hoverProps }">
 								<span v-bind="hoverProps" class="panel-title d-flex align-center"
 									  :class="titleSpacingClass(index)"
-									  @touchstart="onTouchStart(index, $event)" @touchend="cancelLongPress"
+									  @touchstart="onTouchStart(index, $event)" @touchend="onTouchEnd"
 									  @touchmove="onTouchMove" @touchcancel="cancelLongPress"
 									  @contextmenu="onContextMenu(index, $event)">
 									<PanelLink :active="activeTitle === index" @click="activeTitle = index">
@@ -65,7 +65,10 @@
 
 				<v-hover v-if="collapsed">
 					<template #default="{ isHovering, props: hoverProps }">
-						<span v-bind="hoverProps" class="panel-title d-flex align-center">
+						<span v-bind="hoverProps" class="panel-title d-flex align-center"
+							  @touchstart="onTouchStart(activeTitle, $event)" @touchend="onTouchEnd"
+							  @touchmove="onTouchMove" @touchcancel="cancelLongPress"
+							  @contextmenu="onContextMenu(activeTitle, $event)">
 							<v-menu location="bottom start">
 								<template #activator="{ props: menuProps }">
 									<a v-bind="menuProps" href="javascript:void(0)" class="d-flex align-center">
@@ -237,6 +240,7 @@ const isTouch = window.matchMedia?.("(hover: none)").matches ?? false;
 
 let longPressTimer: number | undefined;
 let longPressStartX = 0, longPressStartY = 0;
+let longPressFired = false;
 
 // Past this much finger travel the gesture is a scroll/swipe rather than a press. Touchscreens
 // emit touchmove events for sub-pixel jitter while the finger is held still, so cancelling on
@@ -250,7 +254,22 @@ function onTouchStart(index: number, event: TouchEvent) {
 	const touch = event.touches[0];
 	longPressStartX = touch?.clientX ?? 0;
 	longPressStartY = touch?.clientY ?? 0;
-	longPressTimer = window.setTimeout(() => openDialog(index), 500);
+	longPressFired = false;
+	longPressTimer = window.setTimeout(() => {
+		longPressTimer = undefined;
+		longPressFired = true;
+		openDialog(index);
+	}, 500);
+}
+
+// The click synthesised from the lifted finger would also open the collapsed title's tab menu
+// over the dialog the long-press just opened
+function onTouchEnd(event: TouchEvent) {
+	cancelLongPress();
+	if (longPressFired) {
+		event.preventDefault();
+		longPressFired = false;
+	}
 }
 
 function onTouchMove(event: TouchEvent) {

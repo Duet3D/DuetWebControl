@@ -13,9 +13,7 @@
 }
 
 .axes-container,
-.axes-container-viewgcode,
-.heater-container,
-.heater-container-viewgcode {
+.axes-container-viewgcode {
 	pointer-events: auto;
 }
 
@@ -50,11 +48,30 @@
 	font-size: large;
 	width: 300px;
 }
+
+@media (max-width: 599.98px) {
+	.heater-container,
+	.heater-container-viewgcode {
+		display: none;
+	}
+	.axes-container {
+		top: auto;
+		bottom: 8px;
+	}
+	.axes-container--top {
+		top: 8px;
+		bottom: auto;
+	}
+	.axes {
+		top: 0;
+		width: 220px;
+	}
+}
 </style>
 
 <template>
 	<div ref="overlay" class="overlay-container">
-		<div :class="viewgcode ? 'axes-container-viewgcode' : 'axes-container'">
+		<div :class="[viewgcode ? 'axes-container-viewgcode' : 'axes-container', { 'axes-container--top': controlsBelow }]">
 			<v-card class="axes">
 				<v-card-text>
 					<strong>Tool Position</strong>
@@ -68,7 +85,7 @@
 			</v-card>
 		</div>
 
-		<div :class="viewgcode ? 'heater-container-viewgcode' : 'heater-container'">
+		<div ref="heaterContainer" :class="viewgcode ? 'heater-container-viewgcode' : 'heater-container'">
 			<v-card v-show="heat.heaters.length > 0">
 				<v-card-text>
 					<strong>Temperatures</strong>
@@ -132,7 +149,11 @@ import GaugeComponent from "./Gauge/gauge.vue";
 
 defineProps<{
 	viewgcode?: boolean;
+	controlsBelow?: boolean;
 }>();
+
+const heaterContainer = ref<HTMLElement | null>(null);
+defineExpose({ heaterContainer });
 
 const machineStore = useMachineStore();
 

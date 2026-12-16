@@ -6,6 +6,7 @@ import { LogLevel, useUiStore } from "@/stores/ui";
 import { displayTime } from "./display";
 import { getErrorMessage } from "./errors";
 import Events from "./events";
+import { canListDevices } from "./nativeApp";
 import Path from "./path";
 
 // Vite raises this when a lazily loaded chunk cannot be fetched - flaky Wi-Fi, or a board that
@@ -20,13 +21,26 @@ window.addEventListener("vite:preloadError", (event) => {
 // connection is established
 let connectErrorNotificationId: string | null = null;
 
+// Host to name in the connection toasts. Inside FindMyDuet that host is the IP address the app
+// resolved, so the machine name stands in for it - or nothing while the name is still the "(host)"
+// placeholder that the model carries until its first update and again after a disconnect
+function displayHostname(hostname: string): string | null {
+	if (!canListDevices) {
+		return hostname;
+	}
+	const machineStore = useMachineStore();
+	const name = machineStore.model.network.name;
+	return (machineStore.isConnected && !name.startsWith("(")) ? name : null;
+}
+
 Events.on("connected", hostname => {
 	const uiStore = useUiStore();
 	if (connectErrorNotificationId !== null) {
 		uiStore.dismissNotification(connectErrorNotificationId);
 		connectErrorNotificationId = null;
 	}
-	uiStore.log(LogLevel.success, i18n.global.t("event.connected", [hostname]));
+	const name = displayHostname(hostname);
+	uiStore.log(LogLevel.success, (name !== null) ? i18n.global.t("event.connected", [name]) : i18n.global.t("event.connectedUnnamed"));
 })
 
 Events.on("connectError", ({ hostname, error }) => {
@@ -34,13 +48,13 @@ Events.on("connectError", ({ hostname, error }) => {
 	if (connectErrorNotificationId !== null) {
 		uiStore.dismissNotification(connectErrorNotificationId);
 	}
-	connectErrorNotificationId = uiStore.log(error instanceof InvalidPasswordError ? LogLevel.warning : LogLevel.error, i18n.global.t("event.connectError", [hostname]), getErrorMessage(error, true));
+	connectErrorNotificationId = uiStore.log(error instanceof InvalidPasswordError ? LogLevel.warning : LogLevel.error, i18n.global.t("event.connectError", [displayHostname(hostname) ?? hostname]), getErrorMessage(error, true));
 })
 
 Events.on("connectionError", ({ hostname, error }) => {
 	const uiStore = useUiStore();
 	if (error instanceof InvalidPasswordError || !import.meta.env.PROD) {
-		uiStore.log(LogLevel.error, i18n.global.t("event.connectionLost", [hostname]), getErrorMessage(error, true));
+		uiStore.log(LogLevel.error, i18n.global.t("event.connectionLost", [displayHostname(hostname) ?? hostname]), getErrorMessage(error, true));
 	} else {
 		uiStore.notifyWarning(error, i18n.global.t("event.reconnecting", [hostname]));
 	}
@@ -65,7 +79,8 @@ Events.on("reconnected", () => {
 })
 
 Events.on("disconnected", ({ hostname, graceful }) => {
-	useUiStore().log(LogLevel.success, i18n.global.t("event.disconnected", [hostname]));
+	const name = displayHostname(hostname);
+	useUiStore().log(LogLevel.success, (name !== null) ? i18n.global.t("event.disconnected", [name]) : i18n.global.t("event.disconnectedUnnamed"));
 })
 
 // Surfaced when another UI session edited keys we also touched since we last synced. Names the
@@ -75,7 +90,7 @@ Events.on("settingsConflict", ({ paths }) => {
 })
 
 Events.on("disconnectError", ({ hostname, error }) => {
-	useUiStore().log(LogLevel.warning, i18n.global.t("event.disconnectError", [hostname]), getErrorMessage(error, true));
+	useUiStore().log(LogLevel.warning, i18n.global.t("event.disconnectError", [displayHostname(hostname) ?? hostname]), getErrorMessage(error, true));
 })
 
 Events.on("message", ({ content }) => {

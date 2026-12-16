@@ -240,6 +240,7 @@
 	"event": {
 		"connectError": "Konnte keine Verbindung zu {0} herstellen",
 		"connected": "Verbindung zu {0} hergestellt",
+		"connectedUnnamed": "Verbunden!",
 		"connectionLost": "Konnte Verbindung zu {0} nicht aufrecht erhalten",
 		"updateStarted": "Update gestartet, die Verbindung kann unterbrochen werden",
 		"updateFinished": "Update abgeschlossen",
@@ -248,6 +249,7 @@
 		"reconnected": "Verbindung hergestellt",
 		"disconnectError": "Konnte Verbindung zu {0} nicht trennen",
 		"disconnected": "Verbindung zu {0} getrennt",
+		"disconnectedUnnamed": "Verbindung zur Maschine getrennt",
 		"dwcPluginLoadError": "Konnte DWC-Plugin {0} nicht laden: {1}",
 		"startupError": "Fehler in Startdatei {0} Zeile {1}: {2}",
 		"settingsConflict": "Eine andere UI-Sitzung hat Einstellungen verändert, die Sie ebenfalls bearbeitet haben; Ihre Änderungen wurden beibehalten",

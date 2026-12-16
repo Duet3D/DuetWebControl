@@ -240,6 +240,7 @@
 	"event": {
 		"connectError": "Failed to connect to {0}",
 		"connected": "Connected to {0}",
+		"connectedUnnamed": "Connected!",
 		"connectionLost": "Failed to maintain connection to {0}",
 		"updateStarted": "Update started, the connection may be interrupted",
 		"updateFinished": "Update finished",
@@ -248,6 +249,7 @@
 		"reconnected": "Connection established",
 		"disconnectError": "Failed to disconnect from {0}",
 		"disconnected": "Disconnected from {0}",
+		"disconnectedUnnamed": "Disconnected from machine",
 		"dwcPluginLoadError": "Failed to load DWC plugin {0}: {1}",
 		"startupError": "Error in start-up file {0} line {1}: {2}",
 		"settingsConflict": "Another UI session changed settings you also edited; your changes were kept",

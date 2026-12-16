@@ -256,8 +256,8 @@
 
 			<canvas ref="viewerCanvas" :title="hoverLabel" :class="viewerClass" />
 
-			<FSOverlay v-show="fullscreen && showOverlay" :class="[viewerClass, 'fsoverlay']"
-					   :viewgcode="viewGCode" />
+			<FSOverlay ref="fsOverlay" v-show="fullscreen && showOverlay" :class="[viewerClass, 'fsoverlay']"
+					   :viewgcode="viewGCode" :controls-below="showScrubber" />
 
 			<div class="loading-progress">
 				<v-progress-linear v-show="loading" :indeterminate="loadingProgress === null"
@@ -283,7 +283,7 @@
 				</v-btn>
 			</div>
 
-			<div :class="{ 'button-container-drawer': drawer }" class="gcv-category-container">
+			<div ref="categoryRail" :class="{ 'button-container-drawer': drawer }" class="gcv-category-container">
 				<v-btn v-for="category in railCategories" :key="category.key" class="gcv-icon-btn"
 					   :color="openCategory === category.key ? 'secondary' : 'primary'" size="small"
 					   @click="toggleCategory(category.key)">
@@ -677,6 +677,8 @@ const hasGCode = computed(() => loadedFileText.value !== "");
 
 const primaryContainer = ref<HTMLElement | null>(null);
 const viewerCanvas = ref<HTMLCanvasElement | null>(null);
+const categoryRail = ref<HTMLElement | null>(null);
+const fsOverlay = ref<InstanceType<typeof FSOverlay> | null>(null);
 const fileInput = ref<HTMLInputElement | null>(null);
 
 // Each configuration category gets its own icon button and its own sidebar; only one can be open
@@ -1045,8 +1047,20 @@ function applyViewerConfig() {
 	viewer.toggleNozzle(showTool.value);
 	viewer.setCameraInertia(cameraInertia.value);
 	viewer.setDefaultFraming(isEmbedded.value ? "print" : "bed");
+	updateFramingInset();
 	applyParseSettings();
 	viewer.resetCamera();
+}
+
+// The rail of category buttons sits on top of the canvas' left edge and the fullscreen temperatures on
+// its right edge, so the default framing keeps the model between them. The rail shares the viewer box
+// with the canvas as offset parent; the temperatures are fixed, hence the client rects, and measure
+// zero wide whenever they are hidden
+function updateFramingInset() {
+	const rail = categoryRail.value, canvas = viewerCanvas.value;
+	const heaterRect = fsOverlay.value?.heaterContainer?.getBoundingClientRect();
+	const right = (canvas && heaterRect && heaterRect.width > 0) ? Math.max(0, canvas.getBoundingClientRect().right - heaterRect.left) : 0;
+	viewer?.setFramingInset(rail ? rail.offsetLeft + rail.offsetWidth : 0, right);
 }
 
 // Render-material settings applied from the `fileloaded` handler, once the materials exist. These
@@ -1460,6 +1474,7 @@ function applyContainerHeight() {
 // (fullscreen, the code-view split). Guarded so our own window-resize listener below doesn't recurse
 let suppressWindowResize = false;
 function pokeViewerResize() {
+	updateFramingInset();
 	suppressWindowResize = true;
 	window.dispatchEvent(new Event("resize"));
 	suppressWindowResize = false;
@@ -1577,6 +1592,7 @@ watch(trailDuration, (to) => viewer?.setTrailDuration(to));
 watch(scrubSpeed, (to) => viewer?.setAnimationSpeed(to));
 watch(showTravelLines, (to) => viewer?.setShowTravels(to));
 watch(cameraInertia, (to) => viewer?.setCameraInertia(to));
+watch(showOverlay, () => nextTick(updateFramingInset));
 watch(followingJob, (to) => {
 	viewer?.setAllowSeek(allowSeek.value);
 	viewer?.setLiveTracking(to);

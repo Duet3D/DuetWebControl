@@ -108,6 +108,7 @@ onMounted(async () => {
 			theme: settingsStore.darkTheme ? "vs-dark" : "vs",
 			value: innerDocument,
 			readOnly: true,
+			domReadOnly: true,
 			occurrencesHighlight: "off",
 			matchBrackets: "never",
 			minimap: { enabled: false },

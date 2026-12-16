@@ -240,6 +240,7 @@
 	"event": {
 		"connectError": "Kon geen verbinding maken met {0}",
 		"connected": "Verbonden met {0}",
+		"connectedUnnamed": "Verbonden!",
 		"connectionLost": "Kon de verbinding met {0} niet in stand houden",
 		"updateStarted": "Update gestart, de verbinding kan worden onderbroken",
 		"updateFinished": "Update voltooid",
@@ -248,6 +249,7 @@
 		"reconnected": "Verbinding tot stand gebracht",
 		"disconnectError": "Kon de verbinding met {0} niet verbreken",
 		"disconnected": "Verbinding met {0} verbroken",
+		"disconnectedUnnamed": "Verbinding met de machine verbroken",
 		"dwcPluginLoadError": "Kon DWC-plug-in {0} niet laden: {1}",
 		"startupError": "Fout in opstartbestand {0} regel {1}: {2}",
 		"settingsConflict": "Een andere sessie wijzigde instellingen die u ook bewerkte; uw wijzigingen zijn behouden",

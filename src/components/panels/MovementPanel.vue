@@ -23,17 +23,17 @@
 			<!-- Feed hold controls -->
 			<template v-if="settings.showFeedHoldControls && isHeld">
 				<CodeButton color="warning" size="small" code="M24" urgent :title="$t('button.feedHold.releaseTitle')" class="me-2">
-					<v-icon start>mdi-play</v-icon>
-					{{ $t("button.feedHold.release") }}
+					<v-icon :start="!isXs">mdi-play</v-icon>
+					<template v-if="!isXs">{{ $t("button.feedHold.release") }}</template>
 				</CodeButton>
 				<CodeButton color="error" size="small" code="M25.1 S1" urgent :title="$t('button.feedHoldStop.title')">
-					<v-icon start>mdi-stop</v-icon>
-					{{ $t("panel.jobControl.abortMotion") }}
+					<v-icon :start="!isXs">mdi-stop</v-icon>
+					<template v-if="!isXs">{{ $t("panel.jobControl.abortMotion") }}</template>
 				</CodeButton>
 			</template>
 			<CodeButton v-else-if="settings.showFeedHoldControls" color="warning" size="small" code="M25.1" urgent :disabled="!canFeedHold" :title="$t('button.feedHold.title')">
-				<v-icon start>mdi-hand-back-left</v-icon>
-				{{ $t("panel.jobControl.feedHold") }}
+				<v-icon :start="!isXs">mdi-hand-back-left</v-icon>
+				<template v-if="!isXs">{{ $t("panel.jobControl.feedHold") }}</template>
 			</CodeButton>
 
 			<v-spacer />
