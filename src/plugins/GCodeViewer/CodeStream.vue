@@ -109,6 +109,7 @@ onMounted(async () => {
 			value: innerDocument,
 			readOnly: true,
 			domReadOnly: true,
+			editContext: false,
 			occurrencesHighlight: "off",
 			matchBrackets: "never",
 			minimap: { enabled: false },

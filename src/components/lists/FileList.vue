@@ -144,7 +144,7 @@
 				<v-icon>mdi-arrow-up</v-icon>
 			</v-btn>
 
-			<v-breadcrumbs :items="breadcrumbItems" density="compact"
+			<v-breadcrumbs ref="breadcrumbsRef" :items="breadcrumbItems" density="compact"
 						   class="pa-0 file-list-breadcrumbs">
 				<template #divider>
 					<v-icon :size="isLargeToolbar ? 'default' : undefined">mdi-chevron-right</v-icon>
@@ -939,6 +939,16 @@ const breadcrumbItems = computed(() => {
 	}
 	return items;
 });
+
+const breadcrumbsRef = ref<{ $el?: HTMLElement } | null>(null);
+function scrollBreadcrumbsToEnd() {
+	const el = breadcrumbsRef.value?.$el;
+	if (el) {
+		el.scrollLeft = el.scrollWidth;
+	}
+}
+onMounted(scrollBreadcrumbsToEnd);
+watch(breadcrumbItems, scrollBreadcrumbsToEnd, { flush: "post" });
 
 // Internal -> external: reset selection on any directory change and push the new directory up
 // through the model. The equality guard keeps the parent's reactive proxy from flagging a
