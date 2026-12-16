@@ -2,6 +2,8 @@
 @media (max-width: 839px) {
 	.job-status-line {
 		min-width: 0;
+		flex-wrap: wrap;
+		column-gap: 8px;
 	}
 	.job-status-name {
 		min-width: 0;
@@ -10,8 +12,7 @@
 		text-overflow: ellipsis;
 	}
 	.job-status-details {
-		flex-shrink: 0;
-		padding-inline-start: 8px;
+		min-width: 0;
 	}
 }
 </style>
