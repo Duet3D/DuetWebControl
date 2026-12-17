@@ -870,6 +870,11 @@
 			"machinePosition": "Machinepositie",
 			"extruders": "Extruderaandrijvingen",
 			"extruderDrive": "Aandrijving {0}",
+			"driverState": {
+				"disabled": "Motoren uitgeschakeld",
+				"idle": "Motoren op ruststroom",
+				"enabled": "Motoren ingeschakeld"
+			},
 			"speeds": "Snelheden",
 			"requestedSpeed": "Gevraagde snelheid",
 			"topSpeed": "Topsnelheid",

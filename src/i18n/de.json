@@ -871,6 +871,11 @@
 			"machinePosition": "Maschinenposition",
 			"extruders": "Extruderantriebe",
 			"extruderDrive": "Antrieb {0}",
+			"driverState": {
+				"disabled": "Motoren deaktiviert",
+				"idle": "Motoren mit Ruhestrom",
+				"enabled": "Motoren aktiviert"
+			},
 			"speeds": "Geschwindigkeiten",
 			"requestedSpeed": "Angeforderte Geschwindigkeit",
 			"topSpeed": "Maximale Geschwindigkeit",

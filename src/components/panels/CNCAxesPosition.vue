@@ -27,7 +27,7 @@
 		<v-card-text>
 			<v-row no-gutters class="align-content-center" :class="{ 'large-font': !machinePosition }">
 				<v-col v-for="(axis, index) in visibleAxes" :key="axis.letter" class="d-flex flex-column align-center">
-					<span class="axis-span" :class="axisSpanClasses(index)">
+					<span class="axis-span" :class="axisSpanClasses(index)" :title="displayDriverState(axis.state)">
 						{{ axis.letter }}
 					</span>
 					<div>
@@ -42,7 +42,7 @@
 <script setup lang="ts">
 import { useMachineStore } from "@/stores/machine";
 import { useSettingsStore } from "@/stores/settings";
-import { displayAxisPosition } from "@/utils/display";
+import { displayAxisPosition, displayDriverState } from "@/utils/display";
 
 const props = defineProps<{
 	machinePosition: boolean;

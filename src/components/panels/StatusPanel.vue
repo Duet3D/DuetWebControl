@@ -94,7 +94,7 @@ a {
 							<v-row no-gutters class="align-content-center">
 								<v-col v-for="item in visibleAxes" :key="item.index"
 									   class="d-flex flex-column align-center">
-									<span class="axis-span font-weight-bold" :class="axisSpanClasses(item.index)">
+									<span class="axis-span font-weight-bold" :class="axisSpanClasses(item.index)" :title="displayDriverState(item.axis.state)">
 										{{ item.axis.letter }}
 									</span>
 									<span>
@@ -126,7 +126,7 @@ a {
 							<v-row no-gutters class="align-content-center">
 								<v-col v-for="item in visibleExtruders" :key="item.index"
 									   class="d-flex flex-column align-center">
-									<strong>{{ $t("panel.status.extruderDrive", [item.index]) }}</strong>
+									<strong :title="displayDriverState(item.extruder.state)">{{ $t("panel.status.extruderDrive", [item.index]) }}</strong>
 									<filament-monitor-indicator :monitor="filamentMonitor(item.index)"
 																:extruder-index="item.index">
 										<span>{{ displayExtruderAmount(item.extruder, row.volume, settings.showExtruderUnits) }}</span>
@@ -346,7 +346,7 @@ import i18n from "@/i18n";
 import { useMachineStore } from "@/stores/machine";
 import { useSettingsStore } from "@/stores/settings";
 import { useUiStore } from "@/stores/ui";
-import { display, displayAxisPosition, displayMoveSpeed, displayZ } from "@/utils/display";
+import { display, displayAxisPosition, displayDriverState, displayMoveSpeed, displayZ } from "@/utils/display";
 import { isPrinting } from "@/utils/enums";
 
 const machineStore = useMachineStore();

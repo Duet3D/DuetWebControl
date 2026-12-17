@@ -870,6 +870,11 @@
 			"machinePosition": "Machine Position",
 			"extruders": "Extruder Drives",
 			"extruderDrive": "Drive {0}",
+			"driverState": {
+				"disabled": "Motors disabled",
+				"idle": "Motors at idle current",
+				"enabled": "Motors enabled"
+			},
 			"speeds": "Speeds",
 			"requestedSpeed": "Requested Speed",
 			"topSpeed": "Top Speed",

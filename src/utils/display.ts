@@ -1,4 +1,4 @@
-import { AnalogSensor, AnalogSensorType, Axis, AxisLetter, MachineMode } from "@duet3d/objectmodel";
+import { AnalogSensor, AnalogSensorType, Axis, AxisLetter, DriverState, MachineMode } from "@duet3d/objectmodel";
 
 import i18n from "@/i18n";
 import { UnitOfMeasure, useSettingsStore } from "@/stores/settings";
@@ -48,6 +48,22 @@ export function displayAxisPosition(axis: Axis, machinePosition: boolean = false
 		return displayZ(position, showUnit);
 	}
 	return display(position, settingsStore.decimalPlaces, showUnit ? (imperial ? "in" : "mm") : undefined);
+}
+
+/**
+ * Describe the driver state of an axis or extruder
+ * @param state Driver state
+ * @returns Translated description
+ */
+export function displayDriverState(state: DriverState): string {
+	switch (state) {
+		case DriverState.enabled:
+			return i18n.global.t("panel.status.driverState.enabled");
+		case DriverState.idle:
+			return i18n.global.t("panel.status.driverState.idle");
+		default:
+			return i18n.global.t("panel.status.driverState.disabled");
+	}
 }
 
 /**

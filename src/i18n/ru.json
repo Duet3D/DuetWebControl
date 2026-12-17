@@ -870,6 +870,11 @@
 			"machinePosition": "Позиция машины",
 			"extruders": "Приводы экструдеров",
 			"extruderDrive": "Привод {0}",
+			"driverState": {
+				"disabled": "Моторы отключены",
+				"idle": "Моторы на токе удержания",
+				"enabled": "Моторы включены"
+			},
 			"speeds": "Скорости",
 			"requestedSpeed": "Заданная скорость",
 			"topSpeed": "Максимальная скорость",
