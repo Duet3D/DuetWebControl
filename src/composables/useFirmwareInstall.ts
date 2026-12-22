@@ -124,12 +124,13 @@ export function useFirmwareInstall() {
 		};
 	}
 
-	// Anything between the base name and the extension is tolerated: a download keeps its version
+	// A suffix between the base name and the extension is tolerated: a download keeps its version
 	// (Duet2CombinedFirmware-3.7.0.bin) and a browser de-duplicates it into Duet2CombinedFirmware (1).bin,
-	// yet both have to resolve to the canonical name the firmware looks for
+	// yet both have to resolve to the canonical name the firmware looks for. It must not start with a letter,
+	// digit or underscore because those name a different module, e.g. WiFiModule_esp32c5.bin next to WiFiModule_esp32.bin.
 	function matchesBoardBinary(boardValue: string, fileName: string): boolean {
-		const binRegEx = new RegExp("^" + boardValue.replace(/\.bin$/, "(.*)\\.bin") + "$", "i");
-		const uf2RegEx = new RegExp("^" + boardValue.replace(/\.uf2$/, "(.*)\\.uf2") + "$", "i");
+		const binRegEx = new RegExp("^" + boardValue.replace(/\.bin$/, "(\\W.*)?\\.bin") + "$", "i");
+		const uf2RegEx = new RegExp("^" + boardValue.replace(/\.uf2$/, "(\\W.*)?\\.uf2") + "$", "i");
 		const baseName = Path.extractFileName(fileName);
 		return binRegEx.test(baseName) || uf2RegEx.test(baseName);
 	}
