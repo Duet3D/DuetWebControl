@@ -202,6 +202,7 @@ import { OperationCancelledError } from "@duet3d/connectors";
 import { Axis, KinematicsName, MachineStatus, type Tool } from "@duet3d/objectmodel";
 
 import { useMachineStore } from "@/stores/machine";
+import { laserOffParameter } from "@/utils/gcode";
 
 import { useAccelerometer } from "./useAccelerometer";
 
@@ -542,7 +543,8 @@ async function recordMove(moveIndex: number, hadSelectedTool = false) {
 				startParams += m.tool ? ` Z${zAxisCenter.value + m.tool.offsets[2]}` : ` Z${zAxisCenter.value}`;
 			}
 		}
-		await doCode(`G1 ${startParams} F${maxSpeed.value}`);
+		const laserOff = laserOffParameter(machineState.value.machineMode);
+		await doCode(`G1 ${startParams} F${maxSpeed.value}${laserOff}`);
 		if (machineStore.isStandaloneMode) {
 			// In standalone mode the code reply does not wait for the move, so give it time to finish before the M400 M956 line is sent
 			await doCode("G4 S1");
@@ -557,9 +559,9 @@ async function recordMove(moveIndex: number, hadSelectedTool = false) {
 		const endParams = moveAxes.map((axis) => `${axis}${m.end}`).join(" ");
 		if (recordWholeMove.value) {
 			const numSamples = Math.ceil(1.05 * samplingRate * (getMoveDuration(m) + 0.75));
-			await doCode(`M400 M956 P${m.accelerometer} S${numSamples} A0 F"${getMoveFilename(m)}" G1 ${endParams} F${maxSpeed.value}`);
+			await doCode(`M400 M956 P${m.accelerometer} S${numSamples} A0 F"${getMoveFilename(m)}" G1 ${endParams} F${maxSpeed.value}${laserOff}`);
 		} else {
-			await doCode(`G1 ${endParams} F${maxSpeed.value} M400 M956 P${m.accelerometer} S${Math.ceil(samplingRate * 0.75)} A0 F"${getMoveFilename(m)}"`);
+			await doCode(`G1 ${endParams} F${maxSpeed.value}${laserOff} M400 M956 P${m.accelerometer} S${Math.ceil(samplingRate * 0.75)} A0 F"${getMoveFilename(m)}"`);
 		}
 		await waitForAccelerometerRun(m.accelerometer!, cancelled);
 

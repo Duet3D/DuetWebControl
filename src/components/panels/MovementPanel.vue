@@ -158,7 +158,7 @@
 						<v-row density="compact">
 							<v-col v-for="index in numMoveSteps" :key="index"
 								   :class="[getMoveCellClass(index - 1, cnc), (index === numMoveSteps ? 'd-none d-md-block' : '')]">
-								<CodeButton :code="getMoveCode(axis, index - 1, true)" :disabled="isAxisAtLimit(axis, true)"
+								<CodeButton :code="getMoveCode(axis, index - 1, true)" :disabled="isLaserHeld || isAxisAtLimit(axis, true)"
 											no-wait block tile class="move-btn"
 											@contextmenu.prevent="showMoveStepDialog(axis.letter, index - 1)">
 									<v-icon>mdi-chevron-left</v-icon>
@@ -173,7 +173,7 @@
 						<v-row density="compact">
 							<v-col v-for="index in numMoveSteps" :key="index"
 								   :class="[getMoveCellClass(numMoveSteps - index, cnc), (index === 1 ? 'd-none d-md-block' : '')]">
-								<CodeButton :code="getMoveCode(axis, numMoveSteps - index, false)" :disabled="isAxisAtLimit(axis, false)"
+								<CodeButton :code="getMoveCode(axis, numMoveSteps - index, false)" :disabled="isLaserHeld || isAxisAtLimit(axis, false)"
 											no-wait block tile class="move-btn"
 											@contextmenu.prevent="showMoveStepDialog(axis.letter, numMoveSteps - index)">
 									{{ axis.letter + showSign(moveSteps(axis.letter)[numMoveSteps - index]) }}
@@ -387,7 +387,7 @@
 </template>
 
 <script setup lang="ts">
-import { Axis, KinematicsName, MachineStatus, MoveCompensationType } from "@duet3d/objectmodel";
+import { Axis, KinematicsName, MachineMode, MachineStatus, MoveCompensationType } from "@duet3d/objectmodel";
 import { useDisplay } from "vuetify";
 
 import CodeButton from "@/components/buttons/CodeButton.vue";
@@ -397,7 +397,7 @@ import { defaultMoveSteps, getMoveCellClass, isAxisAtLimit, type MoveStepMap, us
 import i18n from "@/i18n";
 import { useMachineStore } from "@/stores/machine";
 import { useUiStore } from "@/stores/ui";
-import { axisGCodeLetter } from "@/utils/gcode";
+import { axisGCodeLetter, laserOffParameter } from "@/utils/gcode";
 
 const props = defineProps<{
 	// Render the CNC workplace-coordinate layout instead of the FFF jog grid
@@ -507,8 +507,11 @@ const workplaceNumber = computed(() => {
 	return system ? system.workplaceNumber : 0;
 });
 
+// The S0 of a jog during a feed hold would also turn off sticky laser power for the rest of the job
+const isLaserHeld = computed(() => isHeld.value && machineStore.model.state.machineMode === MachineMode.laser);
+
 function canMove(axis: Axis, decrementing: boolean): boolean {
-	return canHome.value && (axis.homed || !machineStore.model.move.noMovesBeforeHoming) && !isAxisAtLimit(axis, decrementing);
+	return canHome.value && !isLaserHeld.value && (axis.homed || !machineStore.model.move.noMovesBeforeHoming) && !isAxisAtLimit(axis, decrementing);
 }
 
 function sendCode(code: string) {
@@ -518,7 +521,7 @@ function sendCode(code: string) {
 function getMoveCode(axis: Axis, index: number, decrementing: boolean) {
 	const sign = decrementing ? "-" : "";
 	const step = moveSteps(axis.letter)[index];
-	return `M120\nG91\nG1 ${axisGCodeLetter(axis.letter)}${sign}${step} F${settings.value.moveFeedrate}\nM121`;
+	return `M120\nG91\nG1 ${axisGCodeLetter(axis.letter)}${sign}${step} F${settings.value.moveFeedrate}${laserOffParameter(machineStore.model.state.machineMode)}\nM121`;
 }
 
 function showSign(value: number): string {

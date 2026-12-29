@@ -3,6 +3,7 @@ import { type Axis, CoreKinematics } from "@duet3d/objectmodel";
 import { computed, type Ref } from "vue";
 
 import { useMachineStore } from "@/stores/machine";
+import { laserOffParameter } from "@/utils/gcode";
 
 import { getAxisWords, getConstantSpeedWindow, type MotorMove } from "./motorProfiles";
 import { useAccelerometer } from "./useAccelerometer";
@@ -114,7 +115,8 @@ export function useMotorMoves() {
 		if (cancelled.value) {
 			throw new OperationCancelledError();
 		}
-		await doCode(`G1 ${getAxisWords(m, m.start)} F${Math.round(travelSpeed * 60)}`);
+		const laserOff = laserOffParameter(machineStore.model.state.machineMode);
+		await doCode(`G1 ${getAxisWords(m, m.start)} F${Math.round(travelSpeed * 60)}${laserOff}`);
 		if (machineStore.isStandaloneMode) {
 			// In standalone mode the code reply does not wait for the move, so give it time to finish before the M400 M956 line is sent
 			await doCode("G4 S1");
@@ -127,7 +129,7 @@ export function useMotorMoves() {
 		// the margin covers the delay between M956 and the start of the move, the 5% headroom this run collecting faster than the last one it was measured from
 		const window = getConstantSpeedWindow(m);
 		const numSamples = Math.ceil(1.05 * samplingRate * ((roundTrip ? window.moveDuration : 0) + window.start + 0.9 * window.duration + 0.15));
-		const moves = `G1 ${getAxisWords(m, m.end)} F${m.feedrate}` + (roundTrip ? ` G1 ${getAxisWords(m, m.start)} F${m.feedrate}` : "");
+		const moves = `G1 ${getAxisWords(m, m.end)} F${m.feedrate}${laserOff}` + (roundTrip ? ` G1 ${getAxisWords(m, m.start)} F${m.feedrate}${laserOff}` : "");
 		await doCode(`M400 M956 P${m.accelerometer} S${numSamples} A1 F"${filename}" ${moves}`);
 		await waitForAccelerometerRun(m.accelerometer!, cancelled);
 	}

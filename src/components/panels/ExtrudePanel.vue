@@ -70,6 +70,7 @@ import { useComponentSettings } from "@/composables/useComponentSettings";
 import i18n from "@/i18n";
 import { useMachineStore } from "@/stores/machine";
 import { useUiStore } from "@/stores/ui";
+import { laserOffParameter } from "@/utils/gcode";
 
 const machineStore = useMachineStore();
 const uiStore = useUiStore();
@@ -166,7 +167,7 @@ async function buttonClicked(extrude: boolean) {
 	busy.value = true;
 	try {
 		const signed = amounts.map(v => extrude ? v : -v).join(":");
-		await machineStore.sendCode(`M120\nM83\nG1 E${signed} F${feedrate.value * 60}\nM121`);
+		await machineStore.sendCode(`M120\nM83\nG1 E${signed} F${feedrate.value * 60}${laserOffParameter(machineStore.model.state.machineMode)}\nM121`);
 	} catch (e) {
 		// handled before we get here
 	}

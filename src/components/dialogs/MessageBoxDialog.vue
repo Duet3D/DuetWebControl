@@ -87,7 +87,7 @@
 </template>
 
 <script setup lang="ts">
-import { Axis, AxisLetter, MessageBox, MessageBoxMode } from "@duet3d/objectmodel";
+import { Axis, AxisLetter, MachineMode, MachineStatus, MessageBox, MessageBoxMode } from "@duet3d/objectmodel";
 
 import { useComponentSettings } from "@/composables/useComponentSettings";
 import { defaultMoveSteps, getMoveCellClass, isAxisAtLimit, type MoveStepMap, useMoveSteps } from "@/composables/useMoveSteps";
@@ -96,7 +96,7 @@ import { useSettingsStore } from "@/stores/settings";
 
 import i18n from "@/i18n";
 import { display, displayZ } from "@/utils/display";
-import { axisGCodeLetter } from "@/utils/gcode";
+import { axisGCodeLetter, laserOffParameter } from "@/utils/gcode";
 import { isNumber } from "@/utils/numbers";
 
 const machineStore = useMachineStore(), settingsStore = useSettingsStore();
@@ -217,8 +217,11 @@ const canConfirm = computed(() => {
 	return true;
 });
 
+// The S0 of a jog during a feed hold would also turn off sticky laser power for the rest of the job
+const isLaserHeld = computed(() => machineStore.model.state.status === MachineStatus.held && machineStore.model.state.machineMode === MachineMode.laser);
+
 function canMove(axis: Axis, decrementing: boolean): boolean {
-	return (axis.homed || !machineStore.model.move.noMovesBeforeHoming) && !isAxisAtLimit(axis, decrementing);
+	return !isLaserHeld.value && (axis.homed || !machineStore.model.move.noMovesBeforeHoming) && !isAxisAtLimit(axis, decrementing);
 }
 
 function displayAxisPosition(axis: Axis): string {
@@ -235,7 +238,7 @@ const moveFeedrate = 6000;
 
 function getMoveCode(axis: Axis, index: number, decrementing: boolean): string {
 	const sign = decrementing ? "-" : "";
-	return `M120\nG91\nG1 ${axisGCodeLetter(axis.letter)}${sign}${moveSteps(axis.letter)[index]} F${moveFeedrate}\nM121`;
+	return `M120\nG91\nG1 ${axisGCodeLetter(axis.letter)}${sign}${moveSteps(axis.letter)[index]} F${moveFeedrate}${laserOffParameter(machineStore.model.state.machineMode)}\nM121`;
 }
 
 function showSign(value: number) {
