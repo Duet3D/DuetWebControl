@@ -1576,6 +1576,7 @@
 			"caption": "G-Code Viewer",
 			"maxTemp": "Max Temp: {0}",
 			"view3D": "View 3D",
+			"unsupported": "The G-code viewer cannot be displayed because this browser lacks the required WebGL or WebAssembly support.",
 			"fullscreen": "Full Screen",
 			"viewActions": {
 				"caption": "View",

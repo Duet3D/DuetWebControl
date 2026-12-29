@@ -1576,6 +1576,7 @@
 			"caption": "G-codeweergave",
 			"maxTemp": "Max. temperatuur: {0}",
 			"view3D": "3D-weergave",
+			"unsupported": "De G-codeweergave kan niet worden getoond omdat deze browser de vereiste ondersteuning voor WebGL of WebAssembly mist.",
 			"fullscreen": "Volledig scherm",
 			"viewActions": {
 				"caption": "Weergave",

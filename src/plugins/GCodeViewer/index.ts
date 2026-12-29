@@ -5,6 +5,7 @@ import { ContextMenuType } from "@/stores/ui";
 
 import GCodeViewer from "./GCodeViewer.vue";
 import { DEFAULT_TOOL_COLORS } from "./settings";
+import { isViewerSupported } from "./support";
 
 registerRoute(GCodeViewer, {
 	Job: {
@@ -29,16 +30,21 @@ registerJobViewTab({
 	caption: "plugins.gcodeViewer.caption",
 	component: GCodeViewer,
 	order: 30,
+	condition: () => isViewerSupported.value === true,
 	scrollToBottom: true
 });
 
-registerPluginContextMenuItem(
-	() => i18n.global.t("plugins.gcodeViewer.view3D"),
-	"/Plugins/GCodeViewer",
-	"mdi-rotate-3d",
-	"view-3d-model",
-	ContextMenuType.JobFileList
-);
+watch(isViewerSupported, (supported) => {
+	if (supported) {
+		registerPluginContextMenuItem(
+			() => i18n.global.t("plugins.gcodeViewer.view3D"),
+			"/Plugins/GCodeViewer",
+			"mdi-rotate-3d",
+			"view-3d-model",
+			ContextMenuType.JobFileList
+		);
+	}
+});
 
 const cacheStore = useCacheStore();
 cacheStore.registerPluginData("GCodeViewer", "toolColors", DEFAULT_TOOL_COLORS);

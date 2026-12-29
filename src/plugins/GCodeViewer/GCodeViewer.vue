@@ -239,9 +239,11 @@
 
 <template>
 	<div ref="primaryContainer" class="primary-container">
+		<v-alert v-if="isViewerSupported === false" type="warning" :text="$t('plugins.gcodeViewer.unsupported')" />
+
 		<!-- Teleport to body while fullscreen so the fixed overlay escapes any ancestor stacking
 			 context / clipping (e.g. when embedded as a panel tab); inert on the standalone page -->
-		<Teleport to="body" :disabled="!fullscreen">
+		<Teleport v-else to="body" :disabled="!fullscreen">
 		<div :class="{ 'full-screen': fullscreen }" class="viewer-box">
 			<div v-if="fullscreen && settingsStore.showEmergencyStop" :class="emergencyButtonClass">
 				<CodeButton :code="'M112\nM999'" :log="false" :title="$t('button.emergencyStop.title')"
@@ -643,6 +645,7 @@ import CodeStream from "./CodeStream.vue";
 import { DEFAULT_TOOL_COLORS, MAX_TOOL_COLORS, TOOL_COLORS } from "./settings";
 import ColorPicker from "./ColorPicker.vue";
 import FSOverlay from "./FSOverlay.vue";
+import { isViewerSupported, viewerSupport } from "./support";
 
 interface ObjectInfo {
 	cancelled: boolean;
@@ -1216,7 +1219,7 @@ function loadFromRoute() {
 // embedded Job Status tab follows the live print head; the standalone page renders the whole file
 // as finished instead and lets the user opt into live view
 function autoLoadRunningJob() {
-	if (!isJobRunning.value || loading.value) {
+	if (!viewer || !isJobRunning.value || loading.value) {
 		return;
 	}
 	// Re-uploading a file under the same name and printing it again leaves the file name
@@ -1520,7 +1523,7 @@ function onKeyUp(e: KeyboardEvent) {
 let initialLoadDone = false;
 
 onMounted(async () => {
-	if (!viewerCanvas.value) {
+	if (!await viewerSupport || !viewerCanvas.value) {
 		return;
 	}
 	viewer = new Viewer_Proxy(viewerCanvas.value);

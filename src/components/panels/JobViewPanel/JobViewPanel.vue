@@ -174,6 +174,14 @@ const tabCache = useComponentCache<{ activeTab: string }>({ activeTab: "" });
 // The persisted choice is kept untouched when its tab is unavailable, so it is restored if
 // the tab returns (mode switch, plugin load) - mirrors ToolsPanel's active-tab clamp
 const selectedKey = ref(tabCache.value.activeTab);
+
+// After a page reload the cache is loaded only once this panel is already set up
+watch(() => tabCache.value.activeTab, (key) => {
+	if (selectedKey.value === "") {
+		selectedKey.value = key;
+	}
+});
+
 const activeKey = computed<string>(() =>
 	availableTabs.value.some(tab => tab.key === selectedKey.value)
 		? selectedKey.value
