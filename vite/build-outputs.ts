@@ -37,8 +37,9 @@ async function makeZip(zipPath: string, files: string[], outDir: string, extra: 
 
 /**
  * Shapes the production build output for DWC's two deployment targets:
- *  - a `.gz` sibling for every asset, since a standalone Duet's HTTP server serves pre-gzipped files
- *  - DuetWebControl-SD.zip: the gzipped assets plus raw fonts, for the board's SD card
+ *  - a `.gz` sibling for every asset but the already-compressed woff/woff2 fonts, since a standalone Duet's
+ *    HTTP server serves pre-gzipped files
+ *  - DuetWebControl-SD.zip: the gzipped assets plus the woff/woff2 fonts, for the board's SD card
  *  - DuetWebControl-SBC.zip: the uncompressed assets, for DSF / SBC installs
  *  - <productName>-sbom.json: the BSI TR-03183-2 SBOM of the two zips, see vite/sbom.ts
  *  - <productName>-srcmaps.zip: the maps of a hidden-sourcemap build, kept out of the two deployment zips and
@@ -61,10 +62,10 @@ export default function buildOutputs(): Plugin {
 			hiddenSourcemaps = config.build.sourcemap === "hidden";
 		},
 		async closeBundle() {
-			// gzip every emitted asset, skipping anything already gzipped or zipped. Hidden maps
+			// gzip every emitted asset, skipping anything already compressed. Hidden maps
 			// are never served, so they don't get a .gz sibling either
 			for (const file of await walk(outDir)) {
-				if (file.endsWith(".gz") || file.endsWith(".zip") || (hiddenSourcemaps && file.endsWith(".map"))) {
+				if (/\.(gz|zip|woff|woff2)$/.test(file) || (hiddenSourcemaps && file.endsWith(".map"))) {
 					continue;
 				}
 				await writeFile(`${file}.gz`, gzipSync(await readFile(file), { level: 6 }));

@@ -1,7 +1,6 @@
 // Plugins
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
-import Fonts from 'unplugin-fonts/vite'
 import Layouts from 'vite-plugin-vue-layouts-next'
 import Vue from '@vitejs/plugin-vue'
 import VueRouter from 'vue-router/vite'
@@ -56,6 +55,29 @@ function dwcStripMonacoLangWorkers(): Plugin {
 					delete bundle[name];
 				}
 			}
+		},
+	};
+}
+
+// @fontsource/roboto declares every character set in both woff2 and woff, and every declared file ends up
+// on the SD card. Filtering its CSS instead of declaring the fonts by hand keeps the package in the SBOM
+const ROBOTO_SUBSETS = ["cyrillic", "latin-ext", "latin"];
+
+function dwcRobotoSubsets(): Plugin {
+	return {
+		name: "dwc-roboto-subsets",
+		enforce: "pre",
+		transform(code, id) {
+			if (!/\/@fontsource\/roboto\/\d+\.css$/.test(id.split("?")[0])) {
+				return;
+			}
+			const fontFaces = (code.match(/@font-face\s*\{[^}]*\}/g) ?? [])
+				.filter((fontFace) => ROBOTO_SUBSETS.some((subset) => new RegExp(`/roboto-${subset}-\\d+-normal\\.woff2`).test(fontFace)))
+				.map((fontFace) => fontFace.replace(/,\s*url\([^)]*\.woff\)\s*format\('woff'\)/, ""));
+			if (fontFaces.length !== ROBOTO_SUBSETS.length || fontFaces.some((fontFace) => /\.woff\)/.test(fontFace))) {
+				throw new Error(`Unexpected @font-face rules in ${id}`);
+			}
+			return { code: fontFaces.join("\n"), map: null };
 		},
 	};
 }
@@ -230,16 +252,8 @@ export default defineConfig({
         configFile: 'src/styles/settings.scss',
       },
     }),
-    Fonts({
-      fontsource: {
-        families: [{
-          name: 'Roboto',
-          weights: [100, 300, 400, 500, 700, 900],
-          styles: ['normal', 'italic'],
-        }],
-      },
-    }),
     dwcStripMonacoLangWorkers(),
+    dwcRobotoSubsets(),
     // Service worker. Filename matches v3.7-dev's URL so kiosks already running an old DWC
     // pick up this build as a regular SW update (skipWaiting + clientsClaim + cleanupOutdatedCaches
     // then take over and reload). Manifest is off - DWC isn't an installable PWA, we only want
